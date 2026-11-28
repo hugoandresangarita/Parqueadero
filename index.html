@@ -107,9 +107,7 @@
                 padding-top: 0.35rem !important;
                 padding-bottom: 0.35rem !important;
             }
-            #main-scroll-area { overflow-x: hidden !important; max-width: 100vw; }
-            #view-gastos, #view-reparto, #view-historial { overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch; width: 100%; max-width: 100%; }
-            #view-gastos > div, #view-reparto > div, #view-historial > div { max-width: 100%; box-sizing: border-box; overflow-x: hidden !important; }
+            #view-gastos, #view-reparto, #view-historial { overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
             #view-gastos > div:last-child, #view-reparto > div:last-child, #view-historial > div:last-child { overflow: visible !important; min-height: auto !important; flex: none !important; }
             #gastos-list, #profit-share-list, #historial-list { overflow: visible !important; max-height: none !important; }
         }
@@ -126,43 +124,9 @@
             padding-top: 0.35rem !important;
             padding-bottom: 0.35rem !important;
         }
-        .mobile-sim #main-scroll-area { overflow-x: hidden !important; max-width: 100%; }
-        .mobile-sim #view-gastos, .mobile-sim #view-reparto, .mobile-sim #view-historial { overflow-y: auto !important; overflow-x: hidden !important; width: 100%; max-width: 100%; }
-        .mobile-sim #view-gastos > div, .mobile-sim #view-reparto > div, .mobile-sim #view-historial > div { max-width: 100%; box-sizing: border-box; overflow-x: hidden !important; }
+        .mobile-sim #view-gastos, .mobile-sim #view-reparto, .mobile-sim #view-historial { overflow-y: auto !important; }
         .mobile-sim #view-gastos > div:last-child, .mobile-sim #view-reparto > div:last-child, .mobile-sim #view-historial > div:last-child { overflow: visible !important; min-height: auto !important; flex: none !important; }
         .mobile-sim #gastos-list, .mobile-sim #profit-share-list, .mobile-sim #historial-list { overflow: visible !important; max-height: none !important; }
-
-    
-        /* Ajuste iOS Safari para que input[type="date"] se comporte igual que input[type="text"] dentro de grid-cols-2 */
-        #pay-modal .grid-cols-2 > div,
-        #edit-payment-modal .grid-cols-2 > div,
-        #edit-profit-share-modal .grid-cols-2 > div,
-        #view-gastos .grid-cols-2 > div,
-        #view-reparto .grid-cols-2 > div,
-        #view-historial .grid-cols-1 > div {
-            min-width: 0 !important;
-            max-width: 100% !important;
-            overflow: hidden;
-        }
-        #pay-modal input[type="date"],
-        #edit-payment-modal input[type="date"],
-        #edit-profit-share-modal input[type="date"],
-        #view-gastos input[type="date"],
-        #view-reparto input[type="date"],
-        #view-historial input[type="date"],
-        #pay-modal input[type="text"],
-        #edit-payment-modal input[type="text"],
-        #edit-profit-share-modal input[type="text"] {
-            -webkit-appearance: none;
-            appearance: none;
-            display: block;
-            width: 100% !important;
-            min-width: 0 !important;
-            max-width: 100% !important;
-            box-sizing: border-box !important;
-            padding-left: 0.45rem !important;
-            padding-right: 0.45rem !important;
-        }
 
     </style>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
@@ -348,7 +312,7 @@
                     <span class="text-2xl font-extrabold text-teal-700">P</span>
                 </div>
                 <h1 class="text-2xl font-bold text-gray-900 tracking-tight">ParkControl Pro</h1>
-                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v14.0</p>
+                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v13.0</p>
             </div>
 
             <form id="login-form" class="space-y-3.5">
@@ -386,7 +350,7 @@
                     <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">P</div>
                     <div class="ml-3 hidden lg:block">
                         <span class="font-bold text-lg text-gray-800 tracking-tight block leading-none">ParkControl</span>
-                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v14</span>
+                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v13</span>
                     </div>
                 </div>
                 <nav class="mt-4 flex flex-col gap-1 px-3 shrink-0">
@@ -905,7 +869,7 @@
 
     <!-- Modal Registrar Pago Mensual -->
     <div id="pay-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden p-3.5 sm:p-5 space-y-3">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden p-5 space-y-3.5">
             <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
                 <div>
                     <h3 class="text-base font-bold text-gray-900">Registrar Pago / Abono</h3>
@@ -918,29 +882,29 @@
                 <span>Saldo pendiente actual:</span>
                 <strong class="font-mono text-sm text-amber-800" id="pay-modal-current-debt">$ 0</strong>
             </div>
-            <div class="grid grid-cols-2 gap-2 sm:gap-3">
-                <div class="min-w-0">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1 truncate">Fecha de Pago</label>
-                    <input type="date" id="pay-date" class="w-full min-w-0 px-2 sm:px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha de Pago</label>
+                    <input type="date" id="pay-date" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
                 </div>
-                <div class="min-w-0">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1 truncate">Valor Pagado / Abono ($) *</label>
-                    <input type="text" inputmode="numeric" id="pay-amount" oninput="formatMoneyInput(this); updatePayModalRemainingHint();" class="w-full min-w-0 px-2.5 sm:px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:border-teal-500">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Valor Pagado / Abono ($) *</label>
+                    <input type="text" inputmode="numeric" id="pay-amount" oninput="formatMoneyInput(this); updatePayModalRemainingHint();" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:border-teal-500">
                 </div>
             </div>
             <div id="pay-remaining-hint" class="hidden text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5"></div>
-            <div class="grid grid-cols-2 gap-2 sm:gap-3">
-                <div class="min-w-0">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1 truncate">Rango Cubierto (Inicio)</label>
-                    <input type="date" id="pay-range-start" class="w-full min-w-0 px-2 sm:px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Rango Cubierto (Inicio)</label>
+                    <input type="date" id="pay-range-start" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
                 </div>
-                <div class="min-w-0">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1 truncate">Rango Cubierto (Fin)</label>
-                    <input type="date" id="pay-range-end" class="w-full min-w-0 px-2 sm:px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Rango Cubierto (Fin)</label>
+                    <input type="date" id="pay-range-end" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
                 </div>
             </div>
             <div class="flex items-center gap-2 pt-1">
-                <input type="checkbox" id="pay-send-receipt" class="w-4 h-4 text-teal-600 rounded">
+                <input type="checkbox" id="pay-send-receipt" checked class="w-4 h-4 text-teal-600 rounded">
                 <label for="pay-send-receipt" class="text-xs font-medium text-gray-700">Abrir WhatsApp para enviar comprobante al cliente</label>
             </div>
             <div class="flex gap-2.5 pt-2">
@@ -952,7 +916,7 @@
 
     <!-- Modal Editar Pago en Historial -->
     <div id="edit-payment-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden p-3.5 sm:p-5 space-y-3">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden p-5 space-y-3.5">
             <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
                 <div>
                     <h3 class="text-base font-bold text-gray-900">Corregir Pago Registrado</h3>
@@ -962,24 +926,24 @@
             </div>
             <input type="hidden" id="ep-id">
             <input type="hidden" id="ep-vehicle-id">
-            <div class="grid grid-cols-2 gap-2 sm:gap-3">
-                <div class="min-w-0">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1 truncate">Fecha de Pago</label>
-                    <input type="date" id="ep-date" class="w-full min-w-0 px-2 sm:px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha de Pago</label>
+                    <input type="date" id="ep-date" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
                 </div>
-                <div class="min-w-0">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1 truncate">Valor Pagado ($)</label>
-                    <input type="text" inputmode="numeric" id="ep-amount" oninput="formatMoneyInput(this)" class="w-full min-w-0 px-2.5 sm:px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:border-teal-500">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Valor Pagado ($)</label>
+                    <input type="text" inputmode="numeric" id="ep-amount" oninput="formatMoneyInput(this)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:border-teal-500">
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-2 sm:gap-3">
-                <div class="min-w-0">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1 truncate">Rango Cubierto (Inicio)</label>
-                    <input type="date" id="ep-range-start" class="w-full min-w-0 px-2 sm:px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Rango Cubierto (Inicio)</label>
+                    <input type="date" id="ep-range-start" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
                 </div>
-                <div class="min-w-0">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1 truncate">Rango Cubierto (Fin)</label>
-                    <input type="date" id="ep-range-end" class="w-full min-w-0 px-2 sm:px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Rango Cubierto (Fin)</label>
+                    <input type="date" id="ep-range-end" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
                 </div>
             </div>
             <div class="flex gap-2.5 pt-2">
@@ -991,7 +955,7 @@
 
     <!-- Modal Editar Gasto -->
     <div id="edit-expense-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden p-3.5 sm:p-5 space-y-3">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden p-5 space-y-3.5">
             <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
                 <h3 class="text-base font-bold text-gray-900">Editar Gasto del Parqueadero</h3>
                 <button onclick="closeEditExpenseModal()" class="text-gray-400 hover:text-gray-600"><i class="ph ph-x text-lg"></i></button>
@@ -1030,7 +994,7 @@
 
     <!-- Modal Editar Reparto de Utilidad -->
     <div id="edit-profit-share-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden p-3.5 sm:p-5 space-y-3">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden p-5 space-y-3.5">
             <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
                 <h3 class="text-base font-bold text-gray-900">Editar Reparto de Utilidad</h3>
                 <button onclick="closeEditProfitShareModal()" class="text-gray-400 hover:text-gray-600"><i class="ph ph-x text-lg"></i></button>
@@ -1040,14 +1004,14 @@
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Concepto / Descripción *</label>
                 <input type="text" id="eps-concepto" required class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-indigo-500">
             </div>
-            <div class="grid grid-cols-2 gap-2 sm:gap-3">
-                <div class="min-w-0">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1 truncate">Fecha pago utilidad *</label>
-                    <input type="date" id="eps-fecha" required class="w-full min-w-0 px-2 sm:px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-indigo-500">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha pago utilidad *</label>
+                    <input type="date" id="eps-fecha" required class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-indigo-500">
                 </div>
-                <div class="min-w-0">
-                    <label class="block text-xs font-semibold text-gray-700 mb-1 truncate">Valor pagado utilidad ($) *</label>
-                    <input type="text" inputmode="numeric" id="eps-valor" oninput="formatMoneyInput(this)" required class="w-full min-w-0 px-2.5 sm:px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:border-indigo-500">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Valor pagado utilidad ($) *</label>
+                    <input type="text" inputmode="numeric" id="eps-valor" oninput="formatMoneyInput(this)" required class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:border-indigo-500">
                 </div>
             </div>
             <div class="flex gap-2.5 pt-2">
