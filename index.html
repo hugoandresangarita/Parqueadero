@@ -90,6 +90,42 @@
         .ph-x::before { content: "✕"; font-style: normal; }
         .ph-trash::before { content: "🗑"; font-style: normal; }
         .ph-pencil-simple::before { content: "✎"; font-style: normal; }
+    
+        @media (max-width: 767px) {
+            #main-scroll-area { font-size: 13px; }
+            #main-scroll-area input[type="text"],
+            #main-scroll-area input[type="number"],
+            #main-scroll-area input[type="email"],
+            #main-scroll-area input[type="password"],
+            #main-scroll-area input[type="date"],
+            #main-scroll-area input[type="time"],
+            #main-scroll-area select,
+            #main-scroll-area textarea {
+                font-size: 16px !important;
+                padding-top: 0.45rem !important;
+                padding-bottom: 0.45rem !important;
+            }
+            #view-gastos, #view-reparto { overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+            #view-gastos > div:last-child, #view-reparto > div:last-child { overflow: visible !important; min-height: auto !important; flex: none !important; }
+            #gastos-list, #profit-share-list { overflow: visible !important; max-height: none !important; }
+        }
+        .mobile-sim #main-scroll-area { font-size: 13px; }
+        .mobile-sim #main-scroll-area input[type="text"],
+        .mobile-sim #main-scroll-area input[type="number"],
+        .mobile-sim #main-scroll-area input[type="email"],
+        .mobile-sim #main-scroll-area input[type="password"],
+        .mobile-sim #main-scroll-area input[type="date"],
+        .mobile-sim #main-scroll-area input[type="time"],
+        .mobile-sim #main-scroll-area select,
+        .mobile-sim #main-scroll-area textarea {
+            font-size: 16px !important;
+            padding-top: 0.45rem !important;
+            padding-bottom: 0.45rem !important;
+        }
+        .mobile-sim #view-gastos, .mobile-sim #view-reparto { overflow-y: auto !important; }
+        .mobile-sim #view-gastos > div:last-child, .mobile-sim #view-reparto > div:last-child { overflow: visible !important; min-height: auto !important; flex: none !important; }
+        .mobile-sim #gastos-list, .mobile-sim #profit-share-list { overflow: visible !important; max-height: none !important; }
+
     </style>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
@@ -274,7 +310,7 @@
                     <span class="text-2xl font-extrabold text-teal-700">P</span>
                 </div>
                 <h1 class="text-2xl font-bold text-gray-900 tracking-tight">ParkControl Pro</h1>
-                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v10.0</p>
+                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v12.0</p>
             </div>
 
             <form id="login-form" class="space-y-3.5">
@@ -312,7 +348,7 @@
                     <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">P</div>
                     <div class="ml-3 hidden lg:block">
                         <span class="font-bold text-lg text-gray-800 tracking-tight block leading-none">ParkControl</span>
-                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v10</span>
+                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v12</span>
                     </div>
                 </div>
                 <nav class="mt-4 flex flex-col gap-1 px-3 shrink-0">
@@ -498,6 +534,15 @@
 
                 <!-- VISTA 2: MOTOS REGISTRADAS -->
                 <div id="view-directorio" class="hidden flex-1 flex flex-col min-h-0 bg-white p-2.5 md:p-5 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gray-100 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm md:text-base text-gray-900">Motos Registradas</span>
+                        </div>
+                        <div class="px-3 py-1 bg-teal-50 border border-teal-200 rounded-xl flex items-center gap-2 shrink-0">
+                            <span class="text-[10px] font-bold text-teal-800 uppercase">Motos Registradas</span>
+                            <span class="text-xs md:text-sm font-mono font-extrabold text-teal-700" id="planilla-total-badge">0</span>
+                        </div>
+                    </div>
                     <div class="flex flex-col md:flex-row gap-2 mb-3 shrink-0 justify-between">
                         <div class="relative flex-1 max-w-md">
                             <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
@@ -623,7 +668,7 @@
                 </div>
 
                 <!-- VISTA 4: GASTOS DEL PARQUEADERO -->
-                <div id="view-gastos" class="hidden flex-1 flex flex-col min-h-0 gap-3 overflow-hidden">
+                <div id="view-gastos" class="hidden flex-1 flex flex-col min-h-0 gap-3 overflow-y-auto custom-scrollbar pb-3">
                     <div class="bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-gray-100 shrink-0">
                         <div class="flex items-center justify-between mb-2.5">
                             <h2 class="text-sm md:text-base font-bold text-gray-900 flex items-center gap-1.5">
@@ -683,7 +728,7 @@
                 </div>
 
                 <!-- VISTA 5: PESTAÑA PROPIA "REPARTO UTILIDAD" (3. CREADA DEBAJO DE GASTOS) -->
-                <div id="view-reparto" class="hidden flex-1 flex flex-col min-h-0 gap-3 overflow-hidden">
+                <div id="view-reparto" class="hidden flex-1 flex flex-col min-h-0 gap-3 overflow-y-auto custom-scrollbar pb-3">
                     <div class="bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-gray-100 shrink-0">
                         <div class="flex items-center justify-between mb-2.5">
                             <h2 class="text-sm md:text-base font-bold text-gray-900 flex items-center gap-1.5">
@@ -713,20 +758,24 @@
                     </div>
 
                     <div class="flex-1 flex flex-col min-h-0 bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-2 mb-3 shrink-0 bg-gray-50 p-2.5 rounded-xl border border-gray-200/70">
-                            <div class="grid grid-cols-2 sm:flex items-end gap-2">
+                        <div class="flex flex-col gap-2 mb-3 shrink-0 bg-gray-50 p-2.5 rounded-xl border border-gray-200/70">
+                            <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">Desde</label>
-                                    <input type="date" id="ps-date-start" onchange="renderRepartoView()" class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium outline-none focus:border-indigo-500">
+                                    <input type="date" id="ps-date-start" onchange="renderRepartoView()" class="w-full px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium outline-none focus:border-indigo-500">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">Hasta</label>
-                                    <input type="date" id="ps-date-end" onchange="renderRepartoView()" class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium outline-none focus:border-indigo-500">
+                                    <input type="date" id="ps-date-end" onchange="renderRepartoView()" class="w-full px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium outline-none focus:border-indigo-500">
                                 </div>
-                                <button onclick="setRepartoCurrentMonth()" class="px-2.5 py-1.5 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-lg text-xs font-semibold">Mes Actual</button>
-                                <button onclick="clearRepartoDates()" class="px-2.5 py-1.5 bg-white hover:bg-gray-100 text-gray-600 border border-gray-200 rounded-lg text-xs font-semibold">Todos</button>
                             </div>
-                            <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200 font-mono text-center" id="ps-total-filtered">Total Repartido: $ 0</span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" onclick="setRepartoCurrentMonth()" class="px-3 py-1.5 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-lg text-xs font-semibold whitespace-nowrap">Mes Actual</button>
+                                    <button type="button" onclick="clearRepartoDates()" class="px-3 py-1.5 bg-white hover:bg-gray-100 text-gray-600 border border-gray-200 rounded-lg text-xs font-semibold whitespace-nowrap">Todos</button>
+                                </div>
+                                <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200 font-mono" id="ps-total-filtered">Total Repartido: $ 0</span>
+                            </div>
                         </div>
                         <div id="profit-share-list" class="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1 pb-2"></div>
                     </div>
@@ -1470,10 +1519,6 @@
                 grid.classList.remove('hidden');
                 grid.className = 'grid grid-cols-2 md:grid-cols-6 gap-2 md:gap-3 mb-3 md:mb-5 shrink-0';
                 otherCards.forEach(id => document.getElementById(id)?.classList.remove('hidden'));
-            } else if (view === 'directorio') {
-                grid.classList.remove('hidden');
-                grid.className = 'grid grid-cols-1 max-w-xs gap-2 mb-3 md:mb-4 shrink-0';
-                otherCards.forEach(id => document.getElementById(id)?.classList.add('hidden'));
             } else {
                 // Ocultar en Nueva Moto, Gastos, Reparto utilidad y Reportes/Historial
                 grid.classList.add('hidden');
@@ -1572,6 +1617,8 @@
             document.getElementById('kpi-paid').textContent = paid;
             document.getElementById('kpi-expenses').textContent = formatCOP(monthExpenses);
             document.getElementById('kpi-net-profit').textContent = formatCOP(netProfit);
+            const ptb = document.getElementById('planilla-total-badge');
+            if (ptb) ptb.textContent = total;
 
             const si = document.getElementById('side-ingresos');
             const sg = document.getElementById('side-gastos');
