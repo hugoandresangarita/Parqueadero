@@ -1,0 +1,2984 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ParkControl Pro - Administración de Parqueadero</title>
+
+    <meta name="theme-color" content="#0f766e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="ParkControl">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f766e'/%3E%3Crect x='76' y='76' width='360' height='360' rx='80' fill='none' stroke='%23ffffff' stroke-width='28'/%3E%3Ctext x='256' y='330' font-family='Arial,sans-serif' font-weight='bold' font-size='240' fill='%23ffffff' text-anchor='middle'%3EP%3C/text%3E%3Ccircle cx='396' cy='396' r='34' fill='%2334d399'/%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        .h-\[100dvh\] { height: 100vh; height: 100dvh; }
+        .z-\[60\] { z-index: 60; }
+        .z-\[70\] { z-index: 70; }
+        .z-\[100\] { z-index: 100; }
+        .rounded-\[2\.5rem\] { border-radius: 2.5rem; }
+        .border-\[10px\] { border-width: 10px; }
+        .max-w-\[395px\] { max-width: 395px; }
+        .max-h-\[820px\] { max-height: 820px; }
+        .max-h-\[90vh\] { max-height: 90vh; }
+        .min-w-\[48px\] { min-width: 48px; }
+        .shrink-0 { flex-shrink: 0; }
+        .bg-teal-50 { background-color: #f0fdfa; }
+        .bg-teal-50\/70 { background-color: rgba(240, 253, 250, 0.7); }
+        .bg-teal-100 { background-color: #ccfbf1; }
+        .bg-teal-600 { background-color: #0d9488; }
+        .bg-teal-700 { background-color: #0f766e; }
+        .hover\:bg-teal-700:hover { background-color: #0f766e; }
+        .hover\:bg-teal-800:hover { background-color: #115e59; }
+        .hover\:bg-teal-50:hover { background-color: #f0fdfa; }
+        .hover\:bg-teal-100:hover { background-color: #ccfbf1; }
+        .text-teal-400 { color: #2dd4bf; }
+        .text-teal-600 { color: #0d9488; }
+        .text-teal-700 { color: #0f766e; }
+        .text-teal-800 { color: #115e59; }
+        .border-teal-100 { border-color: #ccfbf1; }
+        .border-teal-200 { border-color: #99f6e4; }
+        .border-teal-500 { border-color: #14b8a6; }
+        .to-teal-950 { --tw-gradient-to: #042f2e; }
+        .bg-amber-50 { background-color: #fffbeb; }
+        .bg-amber-100 { background-color: #fef3c7; }
+        .bg-amber-500 { background-color: #f59e0b; }
+        .text-amber-600 { color: #d97706; }
+        .text-amber-700 { color: #b45309; }
+        .text-amber-800 { color: #92400e; }
+        .border-amber-200 { border-color: #fde68a; }
+        .border-amber-300 { border-color: #fcd34d; }
+        .border-amber-500 { border-color: #f59e0b; }
+        .bg-rose-50 { background-color: #fff1f2; }
+        .bg-rose-600 { background-color: #e11d48; }
+        .hover\:bg-rose-700:hover { background-color: #be123c; }
+        .text-rose-600 { color: #e11d48; }
+        .text-rose-700 { color: #be123c; }
+        .border-rose-200 { border-color: #fecdd3; }
+        .bg-indigo-50 { background-color: #eef2ff; }
+        .bg-indigo-600 { background-color: #4f46e5; }
+        .hover\:bg-indigo-700:hover { background-color: #4338ca; }
+        .text-indigo-700 { color: #4338ca; }
+        .text-indigo-800 { color: #3730a3; }
+        .border-indigo-200 { border-color: #c7d2fe; }
+        .bg-\[\#25D366\] { background-color: #25D366; }
+        .hover\:bg-\[\#128C7E\]:hover { background-color: #128C7E; }
+        .bg-black\/40 { background-color: rgba(0, 0, 0, 0.4); }
+        .backdrop-blur-sm { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+        .backdrop-blur-md { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+        .-translate-y-1\/2 { transform: translateY(-50%); }
+        .top-1\/2 { top: 50%; }
+        .-mt-3 { margin-top: -0.75rem; }
+
+        .ph-plus::before, .ph-plus-bold::before { content: "+"; font-style: normal; font-weight: 700; }
+        .ph-gear::before { content: "⚙"; font-style: normal; }
+        .ph-bell-ringing::before { content: "🔔"; font-style: normal; }
+        .ph-sign-out::before { content: "↪"; font-style: normal; }
+        .ph-car::before, .ph-car-profile::before { content: "🏍️"; font-style: normal; }
+        .ph-table::before { content: "📋"; font-style: normal; }
+        .ph-clock-counter-clockwise::before { content: "🕒"; font-style: normal; }
+        .ph-receipt::before { content: "💸"; font-style: normal; }
+        .ph-hand-coins::before { content: "🤝"; font-style: normal; }
+        .ph-file-pdf::before { content: "📄"; font-style: normal; }
+        .ph-magnifying-glass::before { content: "🔍"; font-style: normal; }
+        .ph-whatsapp-logo::before { content: "💬"; font-style: normal; }
+        .ph-check::before, .ph-check-bold::before { content: "✓"; font-style: normal; }
+        .ph-x::before { content: "✕"; font-style: normal; }
+        .ph-trash::before { content: "🗑"; font-style: normal; }
+        .ph-pencil-simple::before { content: "✎"; font-style: normal; }
+    </style>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior-y: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+        .safe-top-header { padding-top: env(safe-area-inset-top); height: calc(3rem + env(safe-area-inset-top)); }
+        .safe-bottom-nav { padding-bottom: calc(0.375rem + env(safe-area-inset-bottom)); }
+        @keyframes slideInUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+        .toast-enter { animation: slideInUp 0.3s ease-out forwards; }
+        .toast-exit { animation: fadeOut 0.3s ease-out forwards; }
+
+        .mobile-sim #kpi-grid:not(.hidden) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.35rem !important; }
+        .mobile-sim #kpi-grid > div { padding: 0.5rem !important; }
+        .mobile-sim .desktop-only-table { display: none !important; }
+        .mobile-sim .mobile-only-cards { display: flex !important; }
+    </style>
+    <script>
+        window.getWaSettings = function() {
+            var normal = localStorage.getItem('park_en_normal');
+            var business = localStorage.getItem('park_en_business');
+            if (normal === null && business === null) return { normal: true, business: false };
+            return { normal: normal === 'true', business: business === 'true' };
+        };
+
+        window.getWaMode = function() {
+            var s = window.getWaSettings();
+            if (s.normal && s.business) return 'both';
+            if (s.business) return 'whatsapp-smb';
+            return 'whatsapp';
+        };
+
+        window.getReminderSettings = function() {
+            return {
+                enabled: localStorage.getItem('park_rem_enabled') !== 'false',
+                hour: localStorage.getItem('park_rem_hour') || '08:30',
+                daysRange: localStorage.getItem('park_rem_days') || '1-5'
+            };
+        };
+
+        window.saveReminderSettings = function() {
+            var en = document.getElementById('cfg-rem-enabled')?.checked;
+            var hr = document.getElementById('cfg-rem-hour')?.value || '08:30';
+            var dr = document.getElementById('cfg-rem-days')?.value || '1-5';
+            localStorage.setItem('park_rem_enabled', en ? 'true' : 'false');
+            localStorage.setItem('park_rem_hour', hr);
+            localStorage.setItem('park_rem_days', dr);
+            window.syncSettingsUI();
+            if (typeof window.syncAllParkingNotifications === 'function') window.syncAllParkingNotifications();
+            if (typeof showToast === 'function') showToast('Recordatorios actualizados');
+        };
+
+        window.toggleWaAppSetting = function(type) {
+            var s = window.getWaSettings();
+            if (type === 'normal') {
+                if (s.normal && !s.business) { window.syncSettingsUI(); return; }
+                s.normal = !s.normal;
+            } else {
+                if (s.business && !s.normal) { window.syncSettingsUI(); return; }
+                s.business = !s.business;
+            }
+            localStorage.setItem('park_en_normal', s.normal ? 'true' : 'false');
+            localStorage.setItem('park_en_business', s.business ? 'true' : 'false');
+            window.syncSettingsUI();
+            if (typeof window.syncAllParkingNotifications === 'function') window.syncAllParkingNotifications();
+        };
+
+        window.syncSettingsUI = function() {
+            var s = window.getWaSettings();
+            var r = window.getReminderSettings();
+            ['desk', 'modal'].forEach(function(p) {
+                var cn = document.getElementById(p + '-chk-wa-normal');
+                var cb = document.getElementById(p + '-chk-wa-business');
+                if (cn) cn.checked = s.normal;
+                if (cb) cb.checked = s.business;
+            });
+            var remEn = document.getElementById('cfg-rem-enabled');
+            var remHr = document.getElementById('cfg-rem-hour');
+            var remDy = document.getElementById('cfg-rem-days');
+            if (remEn) remEn.checked = r.enabled;
+            if (remHr) remHr.value = r.hour;
+            if (remDy) remDy.value = r.daysRange;
+
+            var lbl = document.getElementById('mob-wa-mode-label');
+            if (lbl) {
+                var mTxt = (s.normal && s.business) ? 'Ambos' : (s.business ? 'Business' : 'Normal');
+                lbl.textContent = mTxt + ' · 1-5';
+            }
+        };
+
+        window.openConfigModal = function() {
+            window.syncSettingsUI();
+            var m = document.getElementById('config-modal');
+            if (m) m.classList.replace('hidden', 'flex');
+        };
+
+        window.closeConfigModal = function() {
+            var m = document.getElementById('config-modal');
+            if (m) m.classList.replace('flex', 'hidden');
+        };
+
+        window._pendingWaChoice = null;
+        window.launchWhatsAppCobro = function(rawPhone, text) {
+            var cleanPhone = (rawPhone || '').replace(/[^\d]/g, '');
+            if (cleanPhone.length === 10 && cleanPhone.startsWith('3')) {
+                cleanPhone = '57' + cleanPhone;
+            }
+            var mode = window.getWaMode();
+            if (mode === 'both') {
+                window._pendingWaChoice = { phone: cleanPhone, text: text };
+                var m = document.getElementById('wa-choose-app-modal');
+                if (m) m.classList.replace('hidden', 'flex');
+                return;
+            }
+            window.executeWhatsAppLaunch(mode, cleanPhone, text);
+        };
+
+        window.confirmWaChoice = function(scheme) {
+            var m = document.getElementById('wa-choose-app-modal');
+            if (m) m.classList.replace('flex', 'hidden');
+            if (window._pendingWaChoice) {
+                window.executeWhatsAppLaunch(scheme, window._pendingWaChoice.phone, window._pendingWaChoice.text);
+                window._pendingWaChoice = null;
+            }
+        };
+
+        window.executeWhatsAppLaunch = function(scheme, cleanPhone, text) {
+            var isIOS = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openExternal);
+            if (isIOS) {
+                var url = (scheme === 'whatsapp-smb')
+                    ? (cleanPhone ? 'whatsapp-smb://send?phone=' + cleanPhone + '&text=' + encodeURIComponent(text) : 'whatsapp-smb://send?text=' + encodeURIComponent(text))
+                    : (cleanPhone ? 'https://api.whatsapp.com/send?phone=' + cleanPhone + '&text=' + encodeURIComponent(text) : 'https://api.whatsapp.com/send?text=' + encodeURIComponent(text));
+                window.webkit.messageHandlers.openExternal.postMessage(url);
+            } else {
+                var webUrl = cleanPhone
+                    ? 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(text)
+                    : 'https://web.whatsapp.com/send?text=' + encodeURIComponent(text);
+                window.open(webUrl, '_blank');
+            }
+        };
+
+        window.triggerNativeHaptic = function(style) {
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.triggerHaptic) {
+                window.webkit.messageHandlers.triggerHaptic.postMessage(style || 'light');
+            }
+        };
+
+        window.updateNativeBadge = function(count) {
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.updateAppBadge) {
+                window.webkit.messageHandlers.updateAppBadge.postMessage(count);
+            }
+        };
+
+        window.triggerTestNotification = function() {
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.testNotification) {
+                window.webkit.messageHandlers.testNotification.postMessage(window.getWaMode());
+                alert('Notificación de prueba programada en 5 segundos. Mantén presionado el banner para ver las acciones rápidas.');
+            } else {
+                alert('Esta prueba funciona dentro de la app instalada en iOS.');
+            }
+        };
+    </script>
+</head>
+<body class="text-gray-800 h-[100dvh] flex overflow-hidden transition-colors duration-300" id="app-body">
+
+    <!-- Pantalla de Inicio de Sesión -->
+    <div id="login-screen" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-teal-950 z-[100] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 md:p-8 border border-gray-100 my-auto">
+            <div class="flex flex-col items-center text-center mb-5">
+                <div class="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center mb-3 shadow-sm">
+                    <span class="text-2xl font-extrabold text-teal-700">P</span>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">ParkControl Pro</h1>
+                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v10.0</p>
+            </div>
+
+            <form id="login-form" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Usuario / Correo</label>
+                    <input type="email" id="login-email" required placeholder="admin@parqueadero.com" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:bg-white outline-none" autocomplete="username">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Contraseña</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:bg-white outline-none" autocomplete="current-password">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-semibold">Ver</button>
+                    </div>
+                </div>
+
+                <div id="login-error-box" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-medium">
+                    <span id="login-error-text">Error al iniciar sesión.</span>
+                </div>
+
+                <button type="submit" id="login-submit-btn" class="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl shadow-lg shadow-teal-600/25 transition-all flex items-center justify-center gap-2 text-sm">
+                    <span>Ingresar al Parqueadero</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal -->
+    <div id="device-shell" class="w-full h-[100dvh] flex overflow-hidden bg-[#f3f4f6] transition-all duration-300 relative">
+
+        <!-- Sidebar Escritorio (3. Con pestaña "Reparto utilidad" justo debajo de "Gastos") -->
+        <aside id="desktop-sidebar" class="w-20 lg:w-72 bg-white border-r border-gray-200 flex flex-col justify-between hidden md:flex z-10 shrink-0">
+            <div class="flex flex-col h-full overflow-hidden">
+                <div class="h-16 flex items-center justify-center lg:justify-start lg:px-6 border-b border-gray-100 shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">P</div>
+                    <div class="ml-3 hidden lg:block">
+                        <span class="font-bold text-lg text-gray-800 tracking-tight block leading-none">ParkControl</span>
+                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v10</span>
+                    </div>
+                </div>
+                <nav class="mt-4 flex flex-col gap-1 px-3 shrink-0">
+                    <a href="#" onclick="switchView('cobros')" id="nav-cobros" class="flex items-center gap-3 px-3 py-2.5 text-teal-700 bg-teal-50 rounded-xl transition-colors font-semibold text-sm">
+                        <i class="ph ph-bell-ringing text-xl"></i>
+                        <span class="hidden lg:block">Cobros del Mes (1–5)</span>
+                    </a>
+                    <a href="#" onclick="switchView('directorio')" id="nav-directorio" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 rounded-xl transition-colors font-medium text-sm">
+                        <i class="ph ph-table text-xl"></i>
+                        <span class="hidden lg:block">Motos Registradas</span>
+                    </a>
+                    <a href="#" onclick="switchView('nuevo')" id="nav-nuevo" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 rounded-xl transition-colors font-medium text-sm">
+                        <i class="ph ph-plus-circle text-xl"></i>
+                        <span class="hidden lg:block">Nueva Moto</span>
+                    </a>
+                    <a href="#" onclick="switchView('gastos')" id="nav-gastos" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 rounded-xl transition-colors font-medium text-sm">
+                        <i class="ph ph-receipt text-xl"></i>
+                        <span class="hidden lg:block">Gastos</span>
+                    </a>
+                    <a href="#" onclick="switchView('reparto')" id="nav-reparto" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 rounded-xl transition-colors font-medium text-sm">
+                        <i class="ph ph-hand-coins text-xl"></i>
+                        <span class="hidden lg:block">Reparto utilidad</span>
+                    </a>
+                    <a href="#" onclick="switchView('historial')" id="nav-historial" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 rounded-xl transition-colors font-medium text-sm">
+                        <i class="ph ph-clock-counter-clockwise text-xl"></i>
+                        <span class="hidden lg:block">Historial y Reportes PDF</span>
+                    </a>
+                </nav>
+
+                <div class="mt-4 px-4 hidden lg:block">
+                    <div class="p-3 bg-teal-50/70 border border-teal-100 rounded-xl space-y-1.5">
+                        <p class="text-[10px] font-bold text-teal-800 uppercase tracking-wider">Balance Mes Actual</p>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-600">Ingresos:</span>
+                            <span class="font-mono font-bold text-green-700" id="side-ingresos">$ 0</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-600">Gastos:</span>
+                            <span class="font-mono font-bold text-rose-600" id="side-gastos">$ 0</span>
+                        </div>
+                        <div class="border-t border-teal-200/70 pt-1 flex justify-between text-xs">
+                            <span class="font-bold text-gray-800">Utilidad Neta:</span>
+                            <span class="font-mono font-extrabold text-teal-800" id="side-neta">$ 0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-gray-100 flex flex-col gap-2 shrink-0">
+                <div class="hidden lg:flex flex-col gap-1.5 bg-gray-50 p-2.5 rounded-xl border border-gray-200/80">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">WhatsApp para Cobros</span>
+                    <label class="flex items-center justify-between cursor-pointer py-0.5">
+                        <span class="text-xs font-medium text-gray-700">WhatsApp Normal</span>
+                        <input type="checkbox" id="desk-chk-wa-normal" onchange="toggleWaAppSetting('normal')" class="w-4 h-4 text-teal-600 rounded">
+                    </label>
+                    <label class="flex items-center justify-between cursor-pointer py-0.5">
+                        <span class="text-xs font-medium text-gray-700">WA Business</span>
+                        <input type="checkbox" id="desk-chk-wa-business" onchange="toggleWaAppSetting('business')" class="w-4 h-4 text-teal-600 rounded">
+                    </label>
+                </div>
+                <button onclick="openConfigModal()" class="w-full py-2 px-3 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 rounded-lg text-xs font-semibold flex items-center justify-center lg:justify-start gap-2 transition-colors">
+                    <i class="ph-bold ph-gear text-base shrink-0"></i>
+                    <span class="hidden lg:inline">Alertas (Días 1 al 5)</span>
+                </button>
+                <div class="flex items-center justify-between pt-1">
+                    <div class="flex items-center min-w-0">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-xs shrink-0">P</div>
+                        <div class="ml-2.5 hidden lg:block min-w-0">
+                            <p class="text-xs font-semibold text-gray-700 truncate" id="user-email-display">Administrador</p>
+                            <p class="text-[11px] text-green-600 font-medium" id="user-status-text">Conectado</p>
+                        </div>
+                    </div>
+                    <button onclick="logoutUser()" class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors shrink-0" title="Cerrar sesión">
+                        <i class="ph ph-sign-out text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Área Principal -->
+        <main class="flex-1 flex flex-col h-full min-h-0 overflow-hidden relative">
+
+            <!-- Selector Escritorio / Vista Móvil -->
+            <div class="hidden md:flex items-center justify-between bg-gray-900 text-white px-4 py-1.5 text-xs shrink-0 z-30">
+                <div class="flex items-center gap-2 text-gray-300">
+                    <span>ParkControl Pro · <strong id="viewport-label" class="text-white">Vista Escritorio</strong></span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-gray-800 p-1 rounded-lg">
+                    <button onclick="setViewportMode('desktop')" id="btn-view-desktop" class="px-2.5 py-1 rounded-md bg-gray-700 text-white font-medium transition-colors">Escritorio</button>
+                    <button onclick="setViewportMode('mobile')" id="btn-view-mobile" class="px-2.5 py-1 rounded-md text-gray-400 hover:text-white font-medium transition-colors">Vista Móvil</button>
+                </div>
+            </div>
+
+            <!-- Header Móvil -->
+            <header id="mobile-header" class="md:hidden safe-top-header bg-white border-b border-gray-200 flex items-center px-3 justify-between shrink-0 z-20">
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-lg bg-teal-600 text-white flex items-center justify-center font-extrabold text-xs">P</div>
+                    <span class="font-bold text-sm text-gray-800 tracking-tight">ParkControl</span>
+                    <span id="sync-badge-mobile" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Caché
+                    </span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="openConfigModal()" class="px-2 py-1 bg-teal-50 text-teal-800 border border-teal-200 rounded-lg text-[10px] font-bold flex items-center gap-1">
+                        <i class="ph-bold ph-gear text-xs"></i>
+                        <span id="mob-wa-mode-label">Normal · 1-5</span>
+                    </button>
+                    <button onclick="setViewportMode('desktop')" id="btn-exit-mobile" class="hidden px-2 py-1 bg-gray-800 text-white text-[11px] font-semibold rounded-lg items-center gap-1">PC</button>
+                    <button onclick="logoutUser()" class="p-1.5 text-gray-500 hover:text-red-600 bg-gray-50 border border-gray-200 rounded-lg" title="Cerrar sesión">
+                        <i class="ph ph-sign-out text-sm"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scroll Container -->
+            <div id="main-scroll-area" class="flex-1 min-h-0 flex flex-col overflow-y-auto p-2.5 md:p-6 lg:p-8 custom-scrollbar">
+
+                <!-- Encabezado Escritorio -->
+                <div id="page-header-block" class="hidden md:flex items-center justify-between mb-5 shrink-0">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900" id="page-title">Cobros del Mes (1 al 5)</h1>
+                        <p class="text-sm text-gray-500 mt-0.5" id="page-desc">Motos por cobrar en el plazo del 1 al 5 y motos en mora.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="seedExampleClients()" id="btn-seed-examples" class="hidden px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-semibold transition-colors">
+                            + Cargar 5 registros de ejemplo
+                        </button>
+                        <button onclick="exportParkingCSV()" class="px-3.5 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
+                            Exportar Motos (CSV)
+                        </button>
+                        <button onclick="switchView('nuevo')" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
+                            <i class="ph-bold ph-plus"></i> Nueva Moto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPIs Globales -->
+                <div id="kpi-grid" class="grid grid-cols-2 md:grid-cols-6 gap-2 md:gap-3 mb-3 md:mb-5 shrink-0">
+                    <div id="kpi-card-total" onclick="switchView('directorio')" class="bg-white p-2.5 md:p-3.5 rounded-xl border border-gray-200/80 shadow-sm cursor-pointer hover:border-teal-400 transition-all">
+                        <p class="text-[10px] font-semibold text-gray-400 uppercase">Motos Registradas</p>
+                        <p class="text-base md:text-xl font-extrabold text-gray-900 mt-0.5" id="kpi-total">0</p>
+                    </div>
+                    <div id="kpi-card-due" onclick="switchView('cobros', 'due_1_5')" class="bg-white p-2.5 md:p-3.5 rounded-xl border border-amber-200 bg-amber-50/30 shadow-sm cursor-pointer hover:border-amber-400 transition-all">
+                        <p class="text-[10px] font-semibold text-amber-700 uppercase">Por Cobrar (1–5)</p>
+                        <p class="text-base md:text-xl font-extrabold text-amber-600 mt-0.5" id="kpi-due">0</p>
+                    </div>
+                    <div id="kpi-card-overdue" onclick="switchView('cobros', 'overdue')" class="bg-white p-2.5 md:p-3.5 rounded-xl border border-red-200 bg-red-50/30 shadow-sm cursor-pointer hover:border-red-400 transition-all">
+                        <p class="text-[10px] font-semibold text-red-700 uppercase">En Mora (&gt;5)</p>
+                        <p class="text-base md:text-xl font-extrabold text-red-600 mt-0.5" id="kpi-overdue">0</p>
+                    </div>
+                    <div id="kpi-card-paid" onclick="switchView('cobros', 'paid')" class="bg-white p-2.5 md:p-3.5 rounded-xl border border-green-200 bg-green-50/30 shadow-sm cursor-pointer hover:border-green-400 transition-all">
+                        <p class="text-[10px] font-semibold text-green-700 uppercase">Al Día (Mes)</p>
+                        <p class="text-base md:text-xl font-extrabold text-green-600 mt-0.5" id="kpi-paid">0</p>
+                    </div>
+                    <div id="kpi-card-expenses" onclick="switchView('gastos')" class="bg-white p-2.5 md:p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 shadow-sm cursor-pointer hover:border-rose-400 transition-all">
+                        <p class="text-[10px] font-semibold text-rose-700 uppercase">Gastos del Mes</p>
+                        <p class="text-sm md:text-lg font-extrabold text-rose-700 mt-0.5 font-mono" id="kpi-expenses">$ 0</p>
+                    </div>
+                    <div id="kpi-card-net" onclick="switchView('reparto')" class="bg-white p-2.5 md:p-3.5 rounded-xl border border-teal-200 bg-teal-50/40 shadow-sm cursor-pointer hover:border-teal-400 transition-all">
+                        <p class="text-[10px] font-semibold text-teal-800 uppercase">Utilidad Neta Mes</p>
+                        <p class="text-sm md:text-lg font-extrabold text-teal-700 mt-0.5 font-mono" id="kpi-net-profit">$ 0</p>
+                    </div>
+                </div>
+
+                <!-- VISTA 1: COBROS DEL MES (1 AL 5) -->
+                <div id="view-cobros" class="flex-1 flex flex-col min-h-0 bg-white p-2.5 md:p-5 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="flex flex-col md:flex-row gap-2 mb-3 shrink-0">
+                        <div class="relative flex-1">
+                            <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" id="cobros-search" oninput="renderCobrosView()" placeholder="Buscar por nombre, placa, cédula o teléfono..." class="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs md:text-sm outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                        </div>
+                        <div class="flex gap-1.5 overflow-x-auto custom-scrollbar pb-0.5">
+                            <button onclick="filterCobrosByStatus('pending_all')" id="chip-pending_all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white whitespace-nowrap">Por Cobrar y En Mora</button>
+                            <button onclick="filterCobrosByStatus('overdue')" id="chip-overdue" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">Solo En Mora (&gt;5)</button>
+                            <button onclick="filterCobrosByStatus('due_1_5')" id="chip-due_1_5" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">Solo Plazo 1 al 5</button>
+                            <button onclick="filterCobrosByStatus('paid')" id="chip-paid" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">Al Día</button>
+                            <button onclick="filterCobrosByStatus('all')" id="chip-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">Todas</button>
+                        </div>
+                    </div>
+
+                    <div id="cobros-list" class="flex-1 overflow-y-auto custom-scrollbar space-y-2.5 pr-1 pb-2"></div>
+                </div>
+
+                <!-- VISTA 2: MOTOS REGISTRADAS -->
+                <div id="view-directorio" class="hidden flex-1 flex flex-col min-h-0 bg-white p-2.5 md:p-5 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="flex flex-col md:flex-row gap-2 mb-3 shrink-0 justify-between">
+                        <div class="relative flex-1 max-w-md">
+                            <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" id="planilla-search" oninput="renderPlanillaView()" placeholder="Filtrar motos por Nombre, Cédula, Placa, Teléfono..." class="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs md:text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="planilla-status-filter" onchange="renderPlanillaView()" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold outline-none">
+                                <option value="all">Todas las motos</option>
+                                <option value="pending_all">Pendientes y Saldos</option>
+                                <option value="paid">Al día</option>
+                            </select>
+                            <button onclick="exportParkingCSV()" class="px-3 py-2 bg-teal-50 text-teal-700 border border-teal-200 rounded-xl text-xs font-semibold">CSV</button>
+                        </div>
+                    </div>
+
+                    <div class="desktop-only-table hidden md:block flex-1 overflow-auto custom-scrollbar border border-gray-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-gray-100 text-gray-700 uppercase font-bold sticky top-0 z-10 border-b border-gray-200">
+                                <tr>
+                                    <th class="py-3 px-3 text-center w-12">No.</th>
+                                    <th class="py-3 px-3">Nombre</th>
+                                    <th class="py-3 px-3">Cédula</th>
+                                    <th class="py-3 px-3">Teléfono / Contacto</th>
+                                    <th class="py-3 px-3">Placa</th>
+                                    <th class="py-3 px-3">Inicio / Mensualidad</th>
+                                    <th class="py-3 px-3">Último Pago</th>
+                                    <th class="py-3 px-3 text-right">Valor Mensual</th>
+                                    <th class="py-3 px-3 text-center">Estado / Saldo</th>
+                                    <th class="py-3 px-3 text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="planilla-table-body" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="planilla-mobile-cards" class="mobile-only-cards flex md:hidden flex-col flex-1 overflow-y-auto custom-scrollbar space-y-2 pb-2"></div>
+                </div>
+
+                <!-- VISTA 3: NUEVA MOTO / MENSUALIDAD (1. SEPARADOR DE MILES EN INPUTS Y 2. FECHA DE PAGO OBLIGATORIA SIN "NOTA") -->
+                <div id="view-nuevo" class="hidden max-w-2xl mx-auto w-full">
+                    <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center font-bold">P</div>
+                                <div>
+                                    <h2 class="text-base md:text-lg font-bold text-gray-900">Registrar Moto / Mensualidad</h2>
+                                    <p class="text-xs text-gray-500">Cifras con separador de miles y control estricto de fecha de pago</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="vehicle-form" class="space-y-3">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nombre Completo *</label>
+                                    <input type="text" id="f-nombre" required placeholder="Ej: Sonia Esperanza Espinel Ochoa" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Cédula</label>
+                                    <input type="text" id="f-cedula" placeholder="Ej: 37.443.114" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Teléfono o Contacto (Opcional)</label>
+                                    <input type="text" id="f-telefono" placeholder="Ej: 313-254-7153 o /@usuario" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Placa *</label>
+                                    <input type="text" id="f-placa" required placeholder="Ej: DMO-47D" style="text-transform: uppercase;" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-teal-500">
+                                </div>
+                            </div>
+
+                            <div class="bg-teal-50/60 border border-teal-200 rounded-xl p-3.5 space-y-2.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha de Inicio *</label>
+                                        <input type="date" id="f-rango-inicio" required oninput="updateProrationPreview()" onchange="updateProrationPreview()" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-700 mb-1">Valor de la Mensualidad ($) *</label>
+                                        <input type="text" inputmode="numeric" id="f-valor" required value="50.000" oninput="formatMoneyInput(this); updateProrationPreview();" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                </div>
+
+                                <div id="f-proration-box" class="bg-white border border-teal-200/80 rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div class="text-xs text-gray-700">
+                                        <span class="font-bold text-teal-800 block" id="f-proration-title">Liquidación primer periodo (hasta fin de mes):</span>
+                                        <span class="text-[11px] text-gray-500" id="f-proration-desc">Calculando días restantes del mes...</span>
+                                    </div>
+                                    <div class="text-left sm:text-right shrink-0">
+                                        <span class="text-[10px] uppercase font-bold text-gray-400 block">Valor cerrado 1er mes</span>
+                                        <span class="text-base font-mono font-extrabold text-teal-700" id="f-proration-amount">$ 50.000</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. Estado del Primer Periodo + Valor Pagado + Fecha de Pago (solo calendario/fecha, obligatorio si está Pagado) -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Estado del Primer Periodo</label>
+                                    <select id="f-estado-pago" onchange="toggleInitialPaymentFields()" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-semibold outline-none focus:ring-2 focus:ring-teal-500">
+                                        <option value="pending">Pendiente por pagar</option>
+                                        <option value="paid">Pagado / Al día (primer periodo)</option>
+                                    </select>
+                                </div>
+                                <div id="f-initial-paid-wrap" class="hidden">
+                                    <label class="block text-xs font-semibold text-teal-800 mb-1">Valor Pagado 1er Periodo ($) *</label>
+                                    <input type="text" inputmode="numeric" id="f-initial-paid-amount" oninput="formatMoneyInput(this)" placeholder="50.000" class="w-full px-3 py-2 bg-teal-50/50 border border-teal-300 rounded-lg text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-teal-500">
+                                </div>
+                                <div id="f-fecha-pago-col" class="md:col-span-2">
+                                    <label class="block text-xs font-semibold text-gray-700 mb-1" id="f-fecha-pago-label">Fecha de Pago</label>
+                                    <input type="date" id="f-fecha-pago" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btn-save-vehicle" class="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm mt-2">
+                                <i class="ph-bold ph-check"></i> <span>Guardar Moto</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- VISTA 4: GASTOS DEL PARQUEADERO -->
+                <div id="view-gastos" class="hidden flex-1 flex flex-col min-h-0 gap-3 overflow-hidden">
+                    <div class="bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-gray-100 shrink-0">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h2 class="text-sm md:text-base font-bold text-gray-900 flex items-center gap-1.5">
+                                <i class="ph-bold ph-receipt text-rose-600"></i> Registrar Gasto del Parqueadero
+                            </h2>
+                            <span class="text-[11px] text-gray-400 hidden sm:inline">Se descuenta en la Utilidad Neta</span>
+                        </div>
+                        <form id="expense-form" class="space-y-2.5">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Concepto / Descripción *</label>
+                                    <input type="text" id="exp-concepto" required placeholder="Ej: Vigilancia, Aseo, Luz..." class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs md:text-sm outline-none focus:ring-2 focus:ring-rose-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Categoría</label>
+                                    <select id="exp-categoria" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs md:text-sm font-medium outline-none focus:ring-2 focus:ring-rose-500">
+                                        <option value="Servicios Públicos">Servicios Públicos</option>
+                                        <option value="Vigilancia / Personal">Vigilancia / Personal</option>
+                                        <option value="Mantenimiento / Aseo">Mantenimiento / Aseo</option>
+                                        <option value="Arriendo / Administración">Arriendo / Administración</option>
+                                        <option value="Otros Gastos">Otros Gastos</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Fecha de gasto *</label>
+                                    <input type="date" id="exp-fecha" required class="w-full px-2.5 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs md:text-sm outline-none focus:ring-2 focus:ring-rose-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Valor ($) *</label>
+                                    <input type="text" inputmode="numeric" id="exp-valor" required oninput="formatMoneyInput(this)" placeholder="Ej: 50.000" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs md:text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-rose-500">
+                                </div>
+                            </div>
+                            <button type="submit" id="btn-save-expense" class="w-full md:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-bold rounded-xl text-xs md:text-sm shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-check"></i> <span>Guardar Registro de Gasto</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="flex-1 flex flex-col min-h-0 bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-2 mb-3 shrink-0 bg-gray-50 p-2.5 rounded-xl border border-gray-200/70">
+                            <div class="grid grid-cols-2 sm:flex items-end gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">Desde</label>
+                                    <input type="date" id="exp-date-start" onchange="renderGastosView()" class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium outline-none focus:border-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">Hasta</label>
+                                    <input type="date" id="exp-date-end" onchange="renderGastosView()" class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium outline-none focus:border-teal-500">
+                                </div>
+                                <button onclick="setGastosCurrentMonth()" class="px-2.5 py-1.5 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-lg text-xs font-semibold">Mes Actual</button>
+                                <button onclick="clearGastosDates()" class="px-2.5 py-1.5 bg-white hover:bg-gray-100 text-gray-600 border border-gray-200 rounded-lg text-xs font-semibold">Todos</button>
+                            </div>
+                            <span class="text-xs font-extrabold text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200 font-mono text-center" id="exp-total-filtered">Total Gastos: $ 0</span>
+                        </div>
+                        <div id="gastos-list" class="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1 pb-2"></div>
+                    </div>
+                </div>
+
+                <!-- VISTA 5: PESTAÑA PROPIA "REPARTO UTILIDAD" (3. CREADA DEBAJO DE GASTOS) -->
+                <div id="view-reparto" class="hidden flex-1 flex flex-col min-h-0 gap-3 overflow-hidden">
+                    <div class="bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-gray-100 shrink-0">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h2 class="text-sm md:text-base font-bold text-gray-900 flex items-center gap-1.5">
+                                <i class="ph-bold ph-hand-coins text-indigo-700"></i> Registrar Reparto de Utilidad
+                            </h2>
+                            <span class="text-[11px] text-gray-400 hidden sm:inline">Se cruza contra la Utilidad Neta en el reporte PDF</span>
+                        </div>
+                        <form id="profit-share-form" class="space-y-2.5">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Concepto / Descripción *</label>
+                                    <input type="text" id="ps-concepto" required placeholder="Ej: Reparto socio 1, Entrega utilidad mes..." class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs md:text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Fecha pago utilidad *</label>
+                                    <input type="date" id="ps-fecha" required class="w-full px-2.5 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs md:text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Valor pagado utilidad ($) *</label>
+                                    <input type="text" inputmode="numeric" id="ps-valor" required oninput="formatMoneyInput(this)" placeholder="Ej: 100.000" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs md:text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                            </div>
+                            <button type="submit" id="btn-save-profit-share" class="w-full md:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold rounded-xl text-xs md:text-sm shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-check"></i> <span>Guardar Reparto de Utilidad</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="flex-1 flex flex-col min-h-0 bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-2 mb-3 shrink-0 bg-gray-50 p-2.5 rounded-xl border border-gray-200/70">
+                            <div class="grid grid-cols-2 sm:flex items-end gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">Desde</label>
+                                    <input type="date" id="ps-date-start" onchange="renderRepartoView()" class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">Hasta</label>
+                                    <input type="date" id="ps-date-end" onchange="renderRepartoView()" class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium outline-none focus:border-indigo-500">
+                                </div>
+                                <button onclick="setRepartoCurrentMonth()" class="px-2.5 py-1.5 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-lg text-xs font-semibold">Mes Actual</button>
+                                <button onclick="clearRepartoDates()" class="px-2.5 py-1.5 bg-white hover:bg-gray-100 text-gray-600 border border-gray-200 rounded-lg text-xs font-semibold">Todos</button>
+                            </div>
+                            <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200 font-mono text-center" id="ps-total-filtered">Total Repartido: $ 0</span>
+                        </div>
+                        <div id="profit-share-list" class="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1 pb-2"></div>
+                    </div>
+                </div>
+
+                <!-- VISTA 6: HISTORIAL Y REPORTES PDF -->
+                <div id="view-historial" class="hidden flex-1 flex flex-col min-h-0 bg-white p-3 md:p-5 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="bg-gray-50 border border-gray-200/80 rounded-xl p-3 mb-3 shrink-0 space-y-2.5">
+                        <div class="flex flex-col lg:flex-row gap-2 items-stretch lg:items-end justify-between">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Buscar Cliente / Placa</label>
+                                    <div class="relative">
+                                        <i class="ph ph-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                                        <input type="text" id="hist-search" oninput="renderHistorialView()" placeholder="Nombre o placa..." class="w-full pl-7 pr-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Fecha Desde</label>
+                                    <input type="date" id="hist-date-start" onchange="renderHistorialView()" class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium outline-none focus:border-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Fecha Hasta</label>
+                                    <input type="date" id="hist-date-end" onchange="renderHistorialView()" class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium outline-none focus:border-teal-500">
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                                <button onclick="setHistorialCurrentMonth()" class="px-2.5 py-1.5 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-lg text-xs font-semibold">Mes Actual</button>
+                                <button onclick="clearHistorialDates()" class="px-2.5 py-1.5 bg-white hover:bg-gray-100 text-gray-600 border border-gray-200 rounded-lg text-xs font-semibold">Todo</button>
+                                <button onclick="exportFinancialReportPDF()" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors">
+                                    <i class="ph-bold ph-file-pdf text-sm"></i> Extraer Reporte PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-2 pt-2 border-t border-gray-200/80">
+                            <div class="bg-white px-3 py-1.5 rounded-lg border border-green-200">
+                                <span class="block text-[10px] font-semibold text-gray-500 uppercase">Ingresos Rango</span>
+                                <span class="text-xs md:text-sm font-mono font-extrabold text-green-700" id="hist-sum-ingresos">$ 0</span>
+                            </div>
+                            <div class="bg-white px-3 py-1.5 rounded-lg border border-rose-200">
+                                <span class="block text-[10px] font-semibold text-gray-500 uppercase">Gastos Rango</span>
+                                <span class="text-xs md:text-sm font-mono font-extrabold text-rose-600" id="hist-sum-gastos">$ 0</span>
+                            </div>
+                            <div class="bg-teal-50 px-3 py-1.5 rounded-lg border border-teal-300">
+                                <span class="block text-[10px] font-bold text-teal-800 uppercase">Utilidad Neta</span>
+                                <span class="text-xs md:text-sm font-mono font-extrabold text-teal-800" id="hist-sum-neta">$ 0</span>
+                            </div>
+                            <div class="bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200">
+                                <span class="block text-[10px] font-bold text-indigo-800 uppercase">Reparto Utilidad</span>
+                                <span class="text-xs md:text-sm font-mono font-extrabold text-indigo-700" id="hist-sum-reparto">$ 0</span>
+                            </div>
+                            <div id="hist-check-box" class="col-span-2 md:col-span-1 bg-white px-3 py-1.5 rounded-lg border border-gray-300">
+                                <span class="block text-[10px] font-bold text-gray-600 uppercase" id="hist-check-title">Comprobación</span>
+                                <span class="text-xs font-mono font-extrabold text-gray-800 block" id="hist-check-value">$ 0 · Cuadrado</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="historial-list" class="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1 pb-2"></div>
+                </div>
+
+            </div>
+
+            <!-- Barra Inferior Móvil (6 botones incluyendo Reparto) -->
+            <nav id="mobile-bottom-nav" class="md:hidden bg-white border-t border-gray-200 px-1 pt-1.5 safe-bottom-nav flex items-center justify-around shrink-0 z-20">
+                <button onclick="switchView('cobros')" id="mob-nav-cobros" class="flex flex-col items-center justify-center py-1 px-1 rounded-xl text-teal-700 bg-teal-50 min-w-[48px]">
+                    <i class="ph ph-bell-ringing text-lg"></i>
+                    <span class="text-[9.5px] font-semibold mt-0.5">Cobros</span>
+                </button>
+                <button onclick="switchView('directorio')" id="mob-nav-directorio" class="flex flex-col items-center justify-center py-1 px-1 rounded-xl text-gray-600 min-w-[48px]">
+                    <i class="ph ph-table text-lg"></i>
+                    <span class="text-[9.5px] font-medium mt-0.5">Motos</span>
+                </button>
+                <button onclick="switchView('nuevo')" id="mob-nav-nuevo" class="flex flex-col items-center justify-center py-1 px-1 rounded-xl text-gray-600 min-w-[48px]">
+                    <div class="w-7 h-7 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-sm -mt-2.5 border-2 border-white">
+                        <i class="ph-bold ph-plus text-sm"></i>
+                    </div>
+                    <span class="text-[9.5px] font-semibold text-teal-700 mt-0.5">Nueva</span>
+                </button>
+                <button onclick="switchView('gastos')" id="mob-nav-gastos" class="flex flex-col items-center justify-center py-1 px-1 rounded-xl text-gray-600 min-w-[48px]">
+                    <i class="ph ph-receipt text-lg"></i>
+                    <span class="text-[9.5px] font-medium mt-0.5">Gastos</span>
+                </button>
+                <button onclick="switchView('reparto')" id="mob-nav-reparto" class="flex flex-col items-center justify-center py-1 px-1 rounded-xl text-gray-600 min-w-[48px]">
+                    <i class="ph ph-hand-coins text-lg"></i>
+                    <span class="text-[9.5px] font-medium mt-0.5">Reparto</span>
+                </button>
+                <button onclick="switchView('historial')" id="mob-nav-historial" class="flex flex-col items-center justify-center py-1 px-1 rounded-xl text-gray-600 min-w-[48px]">
+                    <i class="ph ph-clock-counter-clockwise text-lg"></i>
+                    <span class="text-[9.5px] font-medium mt-0.5">Reportes</span>
+                </button>
+            </nav>
+        </main>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-20 md:bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <!-- Modal Registrar Pago Mensual -->
+    <div id="pay-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden p-5 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+                <div>
+                    <h3 class="text-base font-bold text-gray-900">Registrar Pago / Abono</h3>
+                    <p class="text-xs text-teal-700 font-semibold" id="pay-modal-client-label">Cliente · Placa</p>
+                </div>
+                <button onclick="closePayModal()" class="text-gray-400 hover:text-gray-600"><i class="ph ph-x text-lg"></i></button>
+            </div>
+            <input type="hidden" id="pay-client-id">
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 text-xs text-gray-700 flex items-center justify-between">
+                <span>Saldo pendiente actual:</span>
+                <strong class="font-mono text-sm text-amber-800" id="pay-modal-current-debt">$ 0</strong>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha de Pago</label>
+                    <input type="date" id="pay-date" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Valor Pagado / Abono ($) *</label>
+                    <input type="text" inputmode="numeric" id="pay-amount" oninput="formatMoneyInput(this); updatePayModalRemainingHint();" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:border-teal-500">
+                </div>
+            </div>
+            <div id="pay-remaining-hint" class="hidden text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5"></div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Rango Cubierto (Inicio)</label>
+                    <input type="date" id="pay-range-start" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Rango Cubierto (Fin)</label>
+                    <input type="date" id="pay-range-end" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+                </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+                <input type="checkbox" id="pay-send-receipt" checked class="w-4 h-4 text-teal-600 rounded">
+                <label for="pay-send-receipt" class="text-xs font-medium text-gray-700">Abrir WhatsApp para enviar comprobante al cliente</label>
+            </div>
+            <div class="flex gap-2.5 pt-2">
+                <button onclick="closePayModal()" class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-xl">Cancelar</button>
+                <button onclick="confirmRegisterPayment()" class="flex-1 py-2.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl shadow-sm">Confirmar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Pago en Historial -->
+    <div id="edit-payment-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden p-5 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+                <div>
+                    <h3 class="text-base font-bold text-gray-900">Corregir Pago Registrado</h3>
+                    <p class="text-xs text-teal-700 font-semibold" id="ep-client-label">Cliente · Placa</p>
+                </div>
+                <button onclick="closeEditPaymentModal()" class="text-gray-400 hover:text-gray-600"><i class="ph ph-x text-lg"></i></button>
+            </div>
+            <input type="hidden" id="ep-id">
+            <input type="hidden" id="ep-vehicle-id">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha de Pago</label>
+                    <input type="date" id="ep-date" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Valor Pagado ($)</label>
+                    <input type="text" inputmode="numeric" id="ep-amount" oninput="formatMoneyInput(this)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:border-teal-500">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Rango Cubierto (Inicio)</label>
+                    <input type="date" id="ep-range-start" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Rango Cubierto (Fin)</label>
+                    <input type="date" id="ep-range-end" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-teal-500">
+                </div>
+            </div>
+            <div class="flex gap-2.5 pt-2">
+                <button onclick="closeEditPaymentModal()" class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-xl">Cancelar</button>
+                <button onclick="saveEditedPayment()" class="flex-1 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm">Guardar Corrección</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Reparto de Utilidad -->
+    <div id="edit-profit-share-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden p-5 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+                <h3 class="text-base font-bold text-gray-900">Editar Reparto de Utilidad</h3>
+                <button onclick="closeEditProfitShareModal()" class="text-gray-400 hover:text-gray-600"><i class="ph ph-x text-lg"></i></button>
+            </div>
+            <input type="hidden" id="eps-id">
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Concepto / Descripción *</label>
+                <input type="text" id="eps-concepto" required class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-indigo-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha pago utilidad *</label>
+                    <input type="date" id="eps-fecha" required class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Valor pagado utilidad ($) *</label>
+                    <input type="text" inputmode="numeric" id="eps-valor" oninput="formatMoneyInput(this)" required class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:border-indigo-500">
+                </div>
+            </div>
+            <div class="flex gap-2.5 pt-2">
+                <button onclick="closeEditProfitShareModal()" class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-xl">Cancelar</button>
+                <button onclick="saveEditedProfitShare()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Moto Registrada -->
+    <div id="edit-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="text-base font-bold text-gray-900">Editar Moto Registrada</h3>
+                <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-600"><i class="ph ph-x text-lg"></i></button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3 custom-scrollbar">
+                <input type="hidden" id="e-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Nombre</label>
+                        <input type="text" id="e-nombre" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Cédula</label>
+                        <input type="text" id="e-cedula" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Teléfono / Contacto (Opcional)</label>
+                        <input type="text" id="e-telefono" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Placa</label>
+                        <input type="text" id="e-placa" style="text-transform: uppercase;" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 p-2.5 rounded-xl border border-gray-200/70">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha de Inicio</label>
+                        <input type="date" id="e-rango-inicio" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Valor Mensualidad ($)</label>
+                        <input type="text" inputmode="numeric" id="e-valor" oninput="formatMoneyInput(this)" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Estado</label>
+                        <select id="e-estado" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-semibold outline-none">
+                            <option value="pending">Pendiente</option>
+                            <option value="paid">Pagado / Al día</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha de Pago</label>
+                        <input type="text" id="e-fecha-pago" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none">
+                    </div>
+                </div>
+            </div>
+            <div class="px-5 py-3.5 border-t border-gray-100 flex gap-2.5">
+                <button onclick="closeEditModal()" class="flex-1 py-2.5 bg-gray-100 text-gray-700 text-xs font-semibold rounded-xl">Cancelar</button>
+                <button onclick="saveEditedVehicle()" class="flex-1 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Configuración Alertas 1 al 5 y WhatsApp -->
+    <div id="config-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-gray-900">Recordatorios y WhatsApp</h3>
+                <button onclick="closeConfigModal()" class="text-gray-400 hover:text-gray-600"><i class="ph ph-x text-lg"></i></button>
+            </div>
+            <div class="space-y-2">
+                <label class="flex items-center justify-between p-2.5 bg-gray-50 border border-gray-200 rounded-xl cursor-pointer">
+                    <span class="text-xs font-semibold text-gray-800">WhatsApp Normal</span>
+                    <input type="checkbox" id="modal-chk-wa-normal" onchange="toggleWaAppSetting('normal')" class="w-4 h-4 text-teal-600 rounded">
+                </label>
+                <label class="flex items-center justify-between p-2.5 bg-gray-50 border border-gray-200 rounded-xl cursor-pointer">
+                    <span class="text-xs font-semibold text-gray-800">WhatsApp Business</span>
+                    <input type="checkbox" id="modal-chk-wa-business" onchange="toggleWaAppSetting('business')" class="w-4 h-4 text-teal-600 rounded">
+                </label>
+            </div>
+            <div class="border-t border-gray-100 pt-3 space-y-2">
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-xs font-bold text-gray-800">Alertas automáticas (Días 1–5)</span>
+                    <input type="checkbox" id="cfg-rem-enabled" checked class="w-4 h-4 text-teal-600 rounded">
+                </label>
+                <div>
+                    <label class="block text-[11px] text-gray-500 mb-1">Hora de notificación diaria:</label>
+                    <input type="time" id="cfg-rem-hour" value="08:30" class="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-gray-500 mb-1">Días de recordatorio:</label>
+                    <select id="cfg-rem-days" class="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold">
+                        <option value="1-5">Del 1 al 5 de cada mes (Plazo normal)</option>
+                        <option value="1-5+mora">Del 1 al 5 + Días 6, 8 y 10 si sigue en mora</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 pt-1">
+                <button onclick="saveReminderSettings(); closeConfigModal();" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl">Guardar Configuración</button>
+                <button onclick="triggerTestNotification()" class="w-full py-2 bg-teal-50 text-teal-700 border border-teal-200 text-xs font-semibold rounded-xl">Probar Notificación (5s)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Elegir App WhatsApp -->
+    <div id="wa-choose-app-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-xs p-5">
+            <h3 class="text-base font-bold text-gray-900 mb-3">¿Con cuál app cobrar?</h3>
+            <div class="space-y-2">
+                <button onclick="confirmWaChoice('whatsapp')" class="w-full py-2.5 px-4 bg-[#25D366] text-white font-semibold rounded-xl text-sm">WhatsApp Normal</button>
+                <button onclick="confirmWaChoice('whatsapp-smb')" class="w-full py-2.5 px-4 bg-teal-700 text-white font-semibold rounded-xl text-sm">WhatsApp Business</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, collection, onSnapshot, addDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDBsYV6loZpmKYXwFD1AMsPABZU9ujCY4k",
+            authDomain: "parkcontrol-d93aa.firebaseapp.com",
+            projectId: "parkcontrol-d93aa",
+            storageBucket: "parkcontrol-d93aa.firebasestorage.app",
+            messagingSenderId: "947189042307",
+            appId: "1:947189042307:web:c616f1fee36d060d055fb6",
+            measurementId: "G-112DY33074"
+        };
+
+        function getActiveFirebaseConfig() {
+            try {
+                const saved = localStorage.getItem('parkcontrol_firebase_config');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.apiKey && !parsed.apiKey.startsWith('PEGA_AQUI')) return parsed;
+                }
+            } catch (e) {}
+            return DEFAULT_FIREBASE_CONFIG;
+        }
+
+        window.saveFirebaseConfigFromInput = function() {
+            const raw = document.getElementById('fb-json-paste')?.value.trim();
+            if (!raw) return;
+            try {
+                let cleaned = raw;
+                const braceStart = cleaned.indexOf('{');
+                const braceEnd = cleaned.lastIndexOf('}');
+                if (braceStart !== -1 && braceEnd !== -1) cleaned = cleaned.substring(braceStart, braceEnd + 1);
+                cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"');
+                const cfg = JSON.parse(cleaned);
+                if (!cfg.apiKey || !cfg.projectId) throw new Error("Falta apiKey o projectId");
+                localStorage.setItem('parkcontrol_firebase_config', JSON.stringify(cfg));
+                showToast("Configuración Firebase guardada. Reiniciando...");
+                setTimeout(() => window.location.reload(), 600);
+            } catch (err) {
+                alert("Formato no válido. Copia el bloque { apiKey: ..., projectId: ... } desde Firebase Console.");
+            }
+        };
+
+        const CACHE_KEYS = {
+            UID: 'park_uid',
+            EMAIL: 'park_email',
+            VEHICLES: 'park_vehicles_cache',
+            PAYMENTS: 'park_payments_cache',
+            EXPENSES: 'park_expenses_cache',
+            PROFIT_SHARES: 'park_profit_shares_cache'
+        };
+
+        let app, db, auth;
+        let currentUserId = localStorage.getItem(CACHE_KEYS.UID) || null;
+        let unsubVehicles = null;
+        let unsubPayments = null;
+        let unsubExpenses = null;
+        let unsubProfitShares = null;
+        let allVehicles = [];
+        let allPayments = [];
+        let allExpenses = [];
+        let allProfitShares = [];
+        let cobrosStatusFilter = 'pending_all';
+        let currentActiveView = 'cobros';
+        let dirtyViews = { cobros: true, directorio: true, gastos: true, reparto: true, historial: true };
+        let nativeNetworkOnline = navigator.onLine;
+        let lastSyncState = navigator.onLine ? 'syncing' : 'offline';
+        let isSimulatedMobile = window.innerWidth < 768;
+        let isSubmittingVehicle = false;
+        let isSubmittingExpense = false;
+        let isSubmittingProfitShare = false;
+
+        // 1. Formateo en vivo con puntos de miles en todos los campos monetarios
+        window.formatThousandsNumber = function(val) {
+            const digits = String(val ?? '').replace(/[^\d]/g, '');
+            if (!digits) return '';
+            return parseInt(digits, 10).toLocaleString('es-CO');
+        };
+
+        window.parseFormattedMoney = function(str) {
+            const digits = String(str ?? '').replace(/[^\d]/g, '');
+            return digits ? parseInt(digits, 10) : 0;
+        };
+
+        window.formatMoneyInput = function(el) {
+            if (!el) return;
+            const digits = el.value.replace(/[^\d]/g, '');
+            el.value = digits ? parseInt(digits, 10).toLocaleString('es-CO') : '';
+        };
+
+        function roundToNearestThousand(val) {
+            return Math.round(parseFloat(val || 0) / 1000) * 1000;
+        }
+
+        function calculateFirstMonthProration(startYMD, monthlyValue) {
+            const val = parseFloat(monthlyValue || 0);
+            if (!startYMD || !startYMD.includes('-') || val <= 0) {
+                return { isProrated: false, daysCharged: 30, daysInMonth: 30, amount: roundToNearestThousand(val), startYMD: startYMD || '', endYMD: startYMD || '' };
+            }
+            const [y, m, d] = startYMD.split('-').map(Number);
+            const daysInMonth = new Date(y, m, 0).getDate();
+            const endYMD = `${y}-${String(m).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
+            if (d <= 1) {
+                return { isProrated: false, daysCharged: daysInMonth, daysInMonth, amount: roundToNearestThousand(val), startYMD, endYMD };
+            }
+            const daysCharged = Math.max(1, daysInMonth - d + 1);
+            const rawProrated = (val / daysInMonth) * daysCharged;
+            const closedAmount = roundToNearestThousand(rawProrated);
+            return { isProrated: true, daysCharged, daysInMonth, amount: closedAmount, startYMD, endYMD };
+        }
+
+        window.updateProrationPreview = function() {
+            const startYMD = document.getElementById('f-rango-inicio')?.value || '';
+            const monthlyVal = parseFormattedMoney(document.getElementById('f-valor')?.value);
+            const info = calculateFirstMonthProration(startYMD, monthlyVal);
+
+            const titleEl = document.getElementById('f-proration-title');
+            const descEl = document.getElementById('f-proration-desc');
+            const amtEl = document.getElementById('f-proration-amount');
+            const initPaidInput = document.getElementById('f-initial-paid-amount');
+
+            if (!titleEl || !descEl || !amtEl) return;
+
+            if (!startYMD) {
+                titleEl.textContent = 'Selecciona una fecha de inicio';
+                descEl.textContent = 'El sistema calculará los días hasta finalizar ese mes.';
+                amtEl.textContent = formatCOP(monthlyVal);
+                return;
+            }
+
+            if (info.isProrated) {
+                titleEl.textContent = `Liquidación proporcional: ${info.daysCharged} días (${formatShortDate(info.startYMD)} al ${formatShortDate(info.endYMD)})`;
+                descEl.textContent = `Este mes tiene ${info.daysInMonth} días. Se cobran ${info.daysCharged} días este mes (redondeado a miles) y luego mensualidad completa (${formatCOP(monthlyVal)}).`;
+            } else {
+                titleEl.textContent = `Mensualidad completa (${formatShortDate(info.startYMD)} al ${formatShortDate(info.endYMD)})`;
+                descEl.textContent = `Inicia el día 1: se cobra la mensualidad completa de ${formatCOP(monthlyVal)}.`;
+            }
+            amtEl.textContent = formatCOP(info.amount);
+
+            if (initPaidInput && document.getElementById('f-estado-pago')?.value === 'paid') {
+                initPaidInput.value = formatThousandsNumber(info.amount);
+            }
+        };
+
+        // 2. Si elige "Pagado / Al día (primer periodo)", exige tanto el Valor Pagado como la Fecha de Pago (calendario que abre en el mes en curso)
+        window.toggleInitialPaymentFields = function() {
+            const st = document.getElementById('f-estado-pago')?.value;
+            const wrap = document.getElementById('f-initial-paid-wrap');
+            const colFecha = document.getElementById('f-fecha-pago-col');
+            const inpAmt = document.getElementById('f-initial-paid-amount');
+            const inpFecha = document.getElementById('f-fecha-pago');
+            const lblFecha = document.getElementById('f-fecha-pago-label');
+            if (!wrap || !colFecha || !inpAmt || !inpFecha || !lblFecha) return;
+
+            if (st === 'paid') {
+                wrap.classList.remove('hidden');
+                colFecha.classList.remove('md:col-span-2');
+                inpAmt.required = true;
+                inpFecha.required = true;
+                lblFecha.textContent = 'Fecha de Pago *';
+                const startYMD = document.getElementById('f-rango-inicio')?.value || '';
+                const monthlyVal = parseFormattedMoney(document.getElementById('f-valor')?.value);
+                inpAmt.value = formatThousandsNumber(calculateFirstMonthProration(startYMD, monthlyVal).amount);
+                // Dejar la fecha de pago en blanco para obligar al usuario a seleccionarla o escribirla, pero configurar min/max/mes en curso en el calendario
+                const now = new Date();
+                const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+                const lastD = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                inpFecha.min = `${ym}-01`;
+                inpFecha.max = `${ym}-${String(lastD).padStart(2, '0')}`;
+            } else {
+                wrap.classList.add('hidden');
+                colFecha.classList.add('md:col-span-2');
+                inpAmt.required = false;
+                inpAmt.value = '';
+                inpFecha.required = false;
+                inpFecha.removeAttribute('min');
+                inpFecha.removeAttribute('max');
+                lblFecha.textContent = 'Fecha de Pago';
+            }
+        };
+
+        function isDeviceOnline() { return Boolean(navigator.onLine && nativeNetworkOnline); }
+        window.onNativeNetworkChange = function(conn) {
+            nativeNetworkOnline = Boolean(conn);
+            setSyncStatus(nativeNetworkOnline ? (lastSyncState === 'offline' ? 'syncing' : lastSyncState) : 'offline');
+        };
+        window.addEventListener('online', () => { nativeNetworkOnline = true; setSyncStatus('syncing'); });
+        window.addEventListener('offline', () => { nativeNetworkOnline = false; setSyncStatus('offline'); });
+
+        function setSyncStatus(state) {
+            const eff = !isDeviceOnline() ? 'offline' : state;
+            lastSyncState = eff;
+            const badge = document.getElementById('sync-badge-mobile');
+            const stText = document.getElementById('user-status-text');
+            if (eff === 'online') {
+                if (badge) { badge.className = "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-green-50 text-green-700 border border-green-200"; badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> En línea`; }
+                if (stText) stText.textContent = "En línea";
+            } else if (eff === 'syncing') {
+                if (badge) { badge.className = "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"; badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Sincronizando`; }
+                if (stText) stText.textContent = "Sincronizando...";
+            } else {
+                if (badge) { badge.className = "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-gray-100 text-gray-600 border border-gray-200"; badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> Offline`; }
+                if (stText) stText.textContent = "Modo Offline";
+            }
+        }
+
+        const formatCOP = (val) => {
+            const num = Math.round(parseFloat(val || 0));
+            const sign = num < 0 ? '-' : '';
+            return sign + '$ ' + Math.abs(num).toLocaleString('es-CO');
+        };
+
+        const formatShortDate = (ymd) => {
+            if (!ymd || !ymd.includes('-')) return ymd || '';
+            const [y, m, d] = ymd.split('-');
+            return `${parseInt(d,10)}/${parseInt(m,10)}/${y}`;
+        };
+
+        const MONTH_NAMES_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        function formatMonthLabel(ym) {
+            if (!ym || !ym.includes('-')) return ym;
+            const [y, m] = ym.split('-');
+            return `${MONTH_NAMES_ES[parseInt(m, 10) - 1] || m} ${y}`;
+        }
+
+        function evaluateVehicleCycleStatus(v) {
+            const now = new Date();
+            const curYear = now.getFullYear();
+            const curMonth = now.getMonth() + 1;
+            const curDay = now.getDate();
+            const currentMonthKey = `${curYear}-${String(curMonth).padStart(2, '0')}`;
+            const curLastDay = new Date(curYear, curMonth, 0).getDate();
+            const curEndYMD = `${currentMonthKey}-${String(curLastDay).padStart(2, '0')}`;
+
+            const creationYMD = v.rangoInicio || `${currentMonthKey}-01`;
+            const creationMonthKey = creationYMD.substring(0, 7);
+            const monthlyVal = parseFloat(v.valorPago || 0);
+            const firstMonthVal = (v.firstMonthAmount !== undefined && v.firstMonthAmount !== null && v.firstMonthAmount !== '')
+                ? parseFloat(v.firstMonthAmount)
+                : calculateFirstMonthProration(creationYMD, monthlyVal).amount;
+
+            const allCycles = [];
+            let [cy, cm] = creationMonthKey.split('-').map(Number);
+            let iter = new Date(cy, cm - 1, 1);
+            let guard = 48;
+            while (guard > 0) {
+                const k = `${iter.getFullYear()}-${String(iter.getMonth() + 1).padStart(2, '0')}`;
+                if (k > currentMonthKey) break;
+                const charge = (k === creationMonthKey) ? firstMonthVal : monthlyVal;
+                allCycles.push({ monthKey: k, charge });
+                iter.setMonth(iter.getMonth() + 1);
+                guard--;
+            }
+
+            const totalChargedToDate = allCycles.reduce((acc, c) => acc + c.charge, 0);
+
+            const vehiclePayments = allPayments.filter(p => (p.vehicleId && p.vehicleId === v.id) || (!p.vehicleId && p.placa && p.placa === v.placa));
+            let totalPaidToDate = vehiclePayments.reduce((acc, p) => acc + parseFloat(p.valorPago || 0), 0);
+
+            if (vehiclePayments.length === 0 && v.paymentStatus === 'paid') {
+                const paidUntil = v.paidMonthKey || currentMonthKey;
+                totalPaidToDate = allCycles.filter(c => c.monthKey <= paidUntil).reduce((acc, c) => acc + c.charge, 0);
+            }
+
+            const balanceDue = Math.max(0, totalChargedToDate - totalPaidToDate);
+            const curStartYMD = (creationMonthKey === currentMonthKey) ? creationYMD : `${currentMonthKey}-01`;
+
+            if (balanceDue <= 0) {
+                return {
+                    code: 'paid',
+                    label: 'Al día',
+                    badgeClass: 'bg-green-100 text-green-700 border border-green-200',
+                    isDue: false,
+                    pendingMonths: [],
+                    totalDebt: 0,
+                    activeRangeStart: curStartYMD,
+                    activeRangeEnd: curEndYMD,
+                    hasPartialBalance: false
+                };
+            }
+
+            let remainingPaidCredit = totalPaidToDate;
+            const pendingMonths = [];
+            let hasPartialBalance = false;
+
+            allCycles.forEach(c => {
+                if (remainingPaidCredit >= c.charge) {
+                    remainingPaidCredit -= c.charge;
+                } else {
+                    if (remainingPaidCredit > 0) {
+                        hasPartialBalance = true;
+                        remainingPaidCredit = 0;
+                    }
+                    pendingMonths.push(c.monthKey);
+                }
+            });
+
+            const count = pendingMonths.length;
+            const monthsText = pendingMonths.map(formatMonthLabel).join(', ');
+            const firstPendingKey = pendingMonths[0] || currentMonthKey;
+            const activeRangeStart = (firstPendingKey === creationMonthKey) ? creationYMD : `${firstPendingKey}-01`;
+            const activeRangeEnd = curEndYMD;
+
+            const isInitialProratedCurrentMonth = (count === 1 && firstPendingKey === creationMonthKey && parseInt(creationYMD.split('-')[2], 10) > 5);
+
+            if (!isInitialProratedCurrentMonth && (count > 1 || curDay > 5)) {
+                let label = '';
+                if (hasPartialBalance && count === 1) {
+                    label = `Saldo pendiente (${formatCOP(balanceDue)})`;
+                } else if (count > 1) {
+                    label = `En mora (${count} periodos: ${monthsText})`;
+                } else {
+                    label = `En mora (${curDay - 5}d atraso)`;
+                }
+                return {
+                    code: 'overdue',
+                    label,
+                    badgeClass: 'bg-red-100 text-red-700 border border-red-300',
+                    isDue: true,
+                    pendingMonths,
+                    totalDebt: balanceDue,
+                    activeRangeStart,
+                    activeRangeEnd,
+                    hasPartialBalance
+                };
+            }
+
+            const dueLabel = hasPartialBalance
+                ? `Saldo pendiente (${formatCOP(balanceDue)})`
+                : (isInitialProratedCurrentMonth ? `1er periodo (Días mes)` : `Plazo 1–5 (Día ${curDay}/5)`);
+
+            return {
+                code: 'due_1_5',
+                label: dueLabel,
+                badgeClass: 'bg-amber-100 text-amber-800 border border-amber-300',
+                isDue: true,
+                pendingMonths,
+                totalDebt: balanceDue,
+                activeRangeStart,
+                activeRangeEnd,
+                hasPartialBalance
+            };
+        }
+
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = "flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg border border-gray-100 bg-white toast-enter text-xs md:text-sm font-semibold text-gray-800";
+            t.innerHTML = `<span class="${type === 'error' ? 'text-red-500' : 'text-teal-600'}">●</span> <span>${msg}</span>`;
+            c.appendChild(t);
+            setTimeout(() => { t.classList.replace('toast-enter', 'toast-exit'); setTimeout(() => t.remove(), 300); }, 3000);
+        }
+        window.showToast = showToast;
+
+        window.togglePasswordVisibility = () => {
+            const inp = document.getElementById('login-password');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        };
+
+        window.logoutUser = async () => {
+            if (auth) await signOut(auth);
+            localStorage.removeItem(CACHE_KEYS.UID);
+            localStorage.removeItem(CACHE_KEYS.VEHICLES);
+            localStorage.removeItem(CACHE_KEYS.PAYMENTS);
+            localStorage.removeItem(CACHE_KEYS.EXPENSES);
+            localStorage.removeItem(CACHE_KEYS.PROFIT_SHARES);
+            allVehicles = [];
+            allPayments = [];
+            allExpenses = [];
+            allProfitShares = [];
+            document.getElementById('login-screen').classList.replace('hidden', 'flex');
+        };
+
+        window.setViewportMode = (mode) => {
+            const body = document.getElementById('app-body');
+            const shell = document.getElementById('device-shell');
+            const sidebar = document.getElementById('desktop-sidebar');
+            const mobHeader = document.getElementById('mobile-header');
+            const mobBottomNav = document.getElementById('mobile-bottom-nav');
+            const pageHeader = document.getElementById('page-header-block');
+            const btnExit = document.getElementById('btn-exit-mobile');
+            const lbl = document.getElementById('viewport-label');
+
+            if (mode === 'mobile') {
+                isSimulatedMobile = true;
+                body.classList.add('bg-gray-800', 'items-center', 'justify-center', 'p-2', 'sm:p-6');
+                shell.className = 'mobile-sim w-full max-w-[395px] h-full max-h-[820px] flex flex-col overflow-hidden bg-[#f3f4f6] rounded-[2.5rem] border-[10px] border-gray-900 shadow-2xl relative';
+                sidebar.classList.remove('md:flex');
+                mobHeader.classList.remove('md:hidden');
+                mobBottomNav.classList.remove('md:hidden');
+                if (pageHeader) pageHeader.classList.add('hidden');
+                if (btnExit) { btnExit.classList.remove('hidden'); btnExit.classList.add('flex'); }
+                if (lbl) lbl.textContent = 'Vista Móvil (395px)';
+            } else {
+                isSimulatedMobile = window.innerWidth < 768;
+                body.classList.remove('bg-gray-800', 'items-center', 'justify-center', 'p-2', 'sm:p-6');
+                shell.className = 'w-full h-[100dvh] flex overflow-hidden bg-[#f3f4f6] relative';
+                sidebar.classList.add('md:flex');
+                mobHeader.classList.add('md:hidden');
+                mobBottomNav.classList.add('md:hidden');
+                if (pageHeader) pageHeader.classList.remove('hidden');
+                if (btnExit) { btnExit.classList.add('hidden'); btnExit.classList.remove('flex'); }
+                if (lbl) lbl.textContent = 'Vista Escritorio';
+            }
+            dirtyViews = { cobros: true, directorio: true, gastos: true, reparto: true, historial: true };
+            renderActiveViewOnly();
+        };
+
+        function updateKpiVisibilityForView(view) {
+            const grid = document.getElementById('kpi-grid');
+            if (!grid) return;
+            const otherCards = ['kpi-card-due', 'kpi-card-overdue', 'kpi-card-paid', 'kpi-card-expenses', 'kpi-card-net'];
+            if (view === 'cobros') {
+                grid.classList.remove('hidden');
+                grid.className = 'grid grid-cols-2 md:grid-cols-6 gap-2 md:gap-3 mb-3 md:mb-5 shrink-0';
+                otherCards.forEach(id => document.getElementById(id)?.classList.remove('hidden'));
+            } else if (view === 'directorio') {
+                grid.classList.remove('hidden');
+                grid.className = 'grid grid-cols-1 max-w-xs gap-2 mb-3 md:mb-4 shrink-0';
+                otherCards.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+            } else {
+                // Ocultar en Nueva Moto, Gastos, Reparto utilidad y Reportes/Historial
+                grid.classList.add('hidden');
+            }
+        }
+
+        window.switchView = (view, optionalCobrosFilter) => {
+            currentActiveView = view;
+            updateKpiVisibilityForView(view);
+            if (view === 'cobros') {
+                cobrosStatusFilter = optionalCobrosFilter || 'pending_all';
+                dirtyViews.cobros = true;
+            }
+
+            ['cobros', 'directorio', 'nuevo', 'gastos', 'reparto', 'historial'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.toggle('hidden', v !== view);
+                const nav = document.getElementById(`nav-${v}`);
+                if (nav) {
+                    nav.className = (v === view)
+                        ? 'flex items-center gap-3 px-3 py-2.5 text-teal-700 bg-teal-50 rounded-xl transition-colors font-semibold text-sm'
+                        : 'flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 rounded-xl transition-colors font-medium text-sm';
+                }
+                const mNav = document.getElementById(`mob-nav-${v}`);
+                if (mNav) {
+                    mNav.className = (v === view)
+                        ? 'flex flex-col items-center justify-center py-1 px-1 rounded-xl text-teal-700 bg-teal-50 min-w-[48px]'
+                        : 'flex flex-col items-center justify-center py-1 px-1 rounded-xl text-gray-600 min-w-[48px]';
+                }
+            });
+
+            const titles = {
+                cobros: ['Cobros del Mes (1 al 5)', 'Motos por cobrar en el plazo del 1 al 5, saldos pendientes y en mora.'],
+                directorio: ['Motos Registradas', 'Listado numerado de motos con fecha de inicio, mensualidad y saldos.'],
+                nuevo: ['Nueva Moto / Mensualidad', 'Liquida los días restantes a miles cerrados y registra abonos o saldos.'],
+                gastos: ['Gastos del Parqueadero', 'Registra egresos operativos por fecha de gasto para calcular la utilidad neta.'],
+                reparto: ['Reparto de Utilidad', 'Registra, edita y filtra las entregas de utilidad del parqueadero.'],
+                historial: ['Historial y Reportes PDF', 'Comprobación contable de ingresos, gastos, utilidad neta, reparto y reporte PDF.']
+            };
+            const pt = document.getElementById('page-title');
+            const pd = document.getElementById('page-desc');
+            if (pt && titles[view]) pt.textContent = titles[view][0];
+            if (pd && titles[view]) pd.textContent = titles[view][1];
+
+            if (view === 'cobros') syncCobrosChipsUI();
+            if (view === 'nuevo') {
+                updateProrationPreview();
+                toggleInitialPaymentFields();
+            }
+            requestAnimationFrame(() => renderActiveViewOnly());
+        };
+
+        function resolvePaymentYMD(p) {
+            if (p.payDateYMD && p.payDateYMD.includes('-')) return p.payDateYMD;
+            if (p.fechaPago && p.fechaPago.includes('/')) {
+                const parts = p.fechaPago.split(' ')[0].split('/');
+                if (parts.length === 3) {
+                    return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+                }
+            }
+            if (p.createdAtMs) {
+                const d = new Date(p.createdAtMs);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            return p.rangoInicio || '';
+        }
+
+        function updateKPIs() {
+            const now = new Date();
+            const curMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            let total = allVehicles.length, due = 0, overdue = 0, paid = 0;
+
+            allVehicles.forEach(v => {
+                const st = evaluateVehicleCycleStatus(v);
+                if (st.code === 'due_1_5') due++;
+                else if (st.code === 'overdue') overdue++;
+                else if (st.code === 'paid') paid++;
+            });
+
+            let monthIncome = 0;
+            allPayments.forEach(p => {
+                const ymd = resolvePaymentYMD(p);
+                if (ymd.startsWith(curMonthKey)) monthIncome += parseFloat(p.valorPago || 0);
+            });
+
+            let monthExpenses = 0;
+            allExpenses.forEach(e => {
+                if ((e.fecha || '').startsWith(curMonthKey)) monthExpenses += parseFloat(e.valor || 0);
+            });
+
+            const netProfit = monthIncome - monthExpenses;
+
+            document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-due').textContent = due;
+            document.getElementById('kpi-overdue').textContent = overdue;
+            document.getElementById('kpi-paid').textContent = paid;
+            document.getElementById('kpi-expenses').textContent = formatCOP(monthExpenses);
+            document.getElementById('kpi-net-profit').textContent = formatCOP(netProfit);
+
+            const si = document.getElementById('side-ingresos');
+            const sg = document.getElementById('side-gastos');
+            const sn = document.getElementById('side-neta');
+            if (si) si.textContent = formatCOP(monthIncome);
+            if (sg) sg.textContent = formatCOP(monthExpenses);
+            if (sn) sn.textContent = formatCOP(netProfit);
+
+            const seedBtn = document.getElementById('btn-seed-examples');
+            if (seedBtn) seedBtn.classList.toggle('hidden', allVehicles.length > 0);
+
+            if (window.updateNativeBadge) window.updateNativeBadge(due + overdue);
+        }
+
+        function renderActiveViewOnly() {
+            updateKPIs();
+            if (currentActiveView === 'cobros' && dirtyViews.cobros) { renderCobrosView(); dirtyViews.cobros = false; }
+            else if (currentActiveView === 'directorio' && dirtyViews.directorio) { renderPlanillaView(); dirtyViews.directorio = false; }
+            else if (currentActiveView === 'gastos' && dirtyViews.gastos) { renderGastosView(); dirtyViews.gastos = false; }
+            else if (currentActiveView === 'reparto' && dirtyViews.reparto) { renderRepartoView(); dirtyViews.reparto = false; }
+            else if (currentActiveView === 'historial' && dirtyViews.historial) { renderHistorialView(); dirtyViews.historial = false; }
+        }
+
+        function syncCobrosChipsUI() {
+            ['pending_all', 'overdue', 'due_1_5', 'paid', 'all'].forEach(k => {
+                const btn = document.getElementById(`chip-${k}`);
+                if (!btn) return;
+                btn.className = (k === cobrosStatusFilter)
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white whitespace-nowrap'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap';
+            });
+        }
+
+        window.filterCobrosByStatus = (st) => {
+            cobrosStatusFilter = st;
+            syncCobrosChipsUI();
+            renderCobrosView();
+        };
+
+        function buildCobroMessage(v) {
+            const st = evaluateVehicleCycleStatus(v);
+            const firstName = (v.nombre || '').trim().split(/\s+/)[0] || 'Cliente';
+            if (st.hasPartialBalance) {
+                return `Hola ${firstName}, te recordamos amablemente que la moto de placa *${v.placa}* presenta un saldo pendiente por pagar de *${formatCOP(st.totalDebt)}* correspondiente al periodo *${formatShortDate(st.activeRangeStart)} al ${formatShortDate(st.activeRangeEnd)}*. ¡Gracias!`;
+            }
+            if (st.pendingMonths.length > 1) {
+                const mesesLista = st.pendingMonths.map(formatMonthLabel).join(', ');
+                return `Hola ${firstName}, te recordamos amablemente que la moto de placa *${v.placa}* presenta *${st.pendingMonths.length} periodos pendientes* (${mesesLista}), por un total acumulado de *${formatCOP(st.totalDebt)}*. Recuerda que el pago oportuno de mensualidad se realiza del 1 al 5 de cada mes. ¡Gracias!`;
+            }
+            const rangoTxt = `${formatShortDate(st.activeRangeStart)} al ${formatShortDate(st.activeRangeEnd)}`;
+            return `Hola ${firstName}, te recordamos amablemente el pago de parqueadero para la moto de placa *${v.placa}*, correspondiente al periodo *${rangoTxt}*, por valor de *${formatCOP(st.totalDebt || v.valorPago)}*. Recuerda que el pago oportuno se realiza del 1 al 5 de cada mes. ¡Gracias!`;
+        }
+
+        window.sendCobroWhatsApp = (id) => {
+            const v = allVehicles.find(x => x.id === id);
+            if (!v) return;
+            window.launchWhatsAppCobro(v.telefono || '', buildCobroMessage(v));
+        };
+
+        window.renderCobrosView = function() {
+            const container = document.getElementById('cobros-list');
+            if (!container) return;
+            const q = (document.getElementById('cobros-search')?.value || '').toLowerCase().trim();
+
+            const list = allVehicles.map(v => ({ ...v, _st: evaluateVehicleCycleStatus(v) })).filter(v => {
+                if (cobrosStatusFilter === 'pending_all' && !v._st.isDue) return false;
+                if (cobrosStatusFilter === 'overdue' && v._st.code !== 'overdue') return false;
+                if (cobrosStatusFilter === 'due_1_5' && v._st.code !== 'due_1_5') return false;
+                if (cobrosStatusFilter === 'paid' && v._st.code !== 'paid') return false;
+
+                if (q) {
+                    const hay = `${v.nombre} ${v.cedula} ${v.telefono} ${v.placa}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-gray-400 py-10 text-xs">No hay motos por cobrar o en mora en esta categoría.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(v => {
+                const isPhoneDigits = /\d{7,}/.test((v.telefono || '').replace(/[^\d]/g, ''));
+                const debtAmount = v._st.isDue ? v._st.totalDebt : v.valorPago;
+                const debtDisplay = v._st.pendingMonths.length > 1
+                    ? `<span class="font-mono font-extrabold text-red-700">${formatCOP(debtAmount)} <span class="text-[10px] font-normal">(${v._st.pendingMonths.length} periodos)</span></span>`
+                    : `<span class="font-mono font-bold ${v._st.isDue ? 'text-amber-800' : 'text-gray-900'}">${formatCOP(debtAmount)}</span>`;
+
+                return `
+                    <div class="p-3 rounded-xl border ${v._st.code === 'overdue' ? 'border-red-200 bg-red-50/20' : v._st.code === 'due_1_5' ? 'border-amber-200 bg-amber-50/20' : 'border-gray-200 bg-white'} shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2 py-0.5 rounded bg-gray-900 text-white font-mono font-bold text-xs tracking-wider">${v.placa}</span>
+                                <h3 class="font-bold text-gray-900 text-sm truncate">${v.nombre}</h3>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${v._st.badgeClass}">${v._st.label}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
+                                <span><strong>CC:</strong> ${v.cedula || 'N/A'}</span>
+                                <span><strong>Contacto:</strong> <span class="font-mono text-teal-700">${v.telefono || 'Sin contacto'}</span></span>
+                                <span><strong>Periodo a cobrar:</strong> ${formatShortDate(v._st.activeRangeStart)} al ${formatShortDate(v._st.activeRangeEnd)}</span>
+                                <span><strong>Saldo:</strong> ${debtDisplay}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                            <button onclick="sendCobroWhatsApp('${v.id}')" class="px-3 py-1.5 bg-[#25D366] hover:bg-[#128C7E] text-white text-xs font-semibold rounded-lg flex items-center gap-1 shadow-sm">
+                                <i class="ph-bold ph-whatsapp-logo"></i> ${isPhoneDigits ? 'Cobrar WA' : 'Mensaje'}
+                            </button>
+                            <button onclick="openPayModal('${v.id}')" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1 shadow-sm">
+                                <i class="ph-bold ph-check"></i> Registrar Pago / Abono
+                            </button>
+                            <button onclick="openEditModal('${v.id}')" class="p-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs" title="Editar">
+                                <i class="ph ph-pencil-simple text-base"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.renderPlanillaView = function() {
+            const tbody = document.getElementById('planilla-table-body');
+            const mobContainer = document.getElementById('planilla-mobile-cards');
+            const q = (document.getElementById('planilla-search')?.value || '').toLowerCase().trim();
+            const stFilter = document.getElementById('planilla-status-filter')?.value || 'all';
+
+            const sortedAll = [...allVehicles].sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+
+            const filtered = sortedAll.filter(v => {
+                const st = evaluateVehicleCycleStatus(v);
+                if (stFilter === 'pending_all' && !st.isDue) return false;
+                if (stFilter === 'paid' && st.code !== 'paid') return false;
+                if (q) {
+                    const hay = `${v.nombre} ${v.cedula} ${v.telefono} ${v.placa}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (tbody) {
+                tbody.innerHTML = filtered.map((v, idx) => {
+                    const rowNum = idx + 1;
+                    const st = evaluateVehicleCycleStatus(v);
+                    const inicioCreacion = v.rangoInicio ? formatShortDate(v.rangoInicio) : '-';
+                    const pendingDetail = st.pendingMonths.length > 1
+                        ? `<div class="text-[10px] font-bold text-red-600 mt-0.5">Debe ${st.pendingMonths.length} periodos: ${formatShortDate(st.activeRangeStart)} al ${formatShortDate(st.activeRangeEnd)} (${formatCOP(st.totalDebt)})</div>`
+                        : (st.isDue ? `<div class="text-[10px] font-semibold text-amber-700 mt-0.5">Saldo pendiente: ${formatCOP(st.totalDebt)} (${formatShortDate(st.activeRangeStart)} al ${formatShortDate(st.activeRangeEnd)})</div>` : '');
+
+                    return `
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="py-2.5 px-3 text-center font-mono font-bold text-gray-500">${rowNum}</td>
+                            <td class="py-2.5 px-3 font-semibold text-gray-900">${v.nombre}</td>
+                            <td class="py-2.5 px-3 font-mono text-gray-600">${v.cedula || '-'}</td>
+                            <td class="py-2.5 px-3 font-mono text-teal-700">${v.telefono || '-'}</td>
+                            <td class="py-2.5 px-3"><span class="px-2 py-0.5 bg-gray-900 text-white rounded font-mono font-bold">${v.placa}</span></td>
+                            <td class="py-2.5 px-3">
+                                <div class="font-semibold text-gray-800">Inicio: ${inicioCreacion} · <span class="text-teal-700">Mensualidad</span></div>
+                                ${pendingDetail}
+                            </td>
+                            <td class="py-2.5 px-3">${v.fechaPago || '-'}</td>
+                            <td class="py-2.5 px-3 text-right font-mono font-bold text-gray-900">${formatCOP(v.valorPago)}</td>
+                            <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.badgeClass}">${st.label}</span></td>
+                            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                                <button onclick="sendCobroWhatsApp('${v.id}')" class="px-2 py-1 bg-[#25D366] text-white rounded text-[11px] font-semibold mr-1">WA</button>
+                                <button onclick="openPayModal('${v.id}')" class="px-2 py-1 bg-teal-600 text-white rounded text-[11px] font-semibold mr-1">Pagar</button>
+                                <button onclick="openEditModal('${v.id}')" class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-[11px] font-semibold mr-1">Editar</button>
+                                <button onclick="deleteVehicle('${v.id}')" class="px-2 py-1 bg-red-50 text-red-600 rounded text-[11px] font-semibold">✕</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            if (mobContainer) {
+                mobContainer.innerHTML = filtered.map((v, idx) => {
+                    const rowNum = idx + 1;
+                    const st = evaluateVehicleCycleStatus(v);
+                    return `
+                        <div class="p-2.5 rounded-xl border border-gray-200 bg-white space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="px-1.5 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded font-mono font-bold text-[11px]">#${rowNum}</span>
+                                    <span class="px-2 py-0.5 bg-gray-900 text-white rounded font-mono font-bold text-xs">${v.placa}</span>
+                                    <span class="font-bold text-gray-900 text-xs truncate">${v.nombre}</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${st.badgeClass}">${st.label}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1 text-[11px] text-gray-600">
+                                <span>CC: ${v.cedula || '-'}</span>
+                                <span class="font-mono font-bold text-gray-900 text-right">${formatCOP(st.isDue ? st.totalDebt : v.valorPago)}</span>
+                                <span class="truncate col-span-2">Tel: ${v.telefono || '-'}</span>
+                                <span class="col-span-2">Inicio: ${formatShortDate(v.rangoInicio)} · <strong>Mensualidad</strong> (${formatShortDate(st.activeRangeStart)} al ${formatShortDate(st.activeRangeEnd)})</span>
+                            </div>
+                            <div class="flex gap-1.5 pt-1 border-t border-gray-100">
+                                <button onclick="sendCobroWhatsApp('${v.id}')" class="flex-1 py-1 bg-[#25D366] text-white rounded-lg text-[11px] font-semibold">WhatsApp</button>
+                                <button onclick="openPayModal('${v.id}')" class="flex-1 py-1 bg-teal-600 text-white rounded-lg text-[11px] font-semibold">Pagar</button>
+                                <button onclick="openEditModal('${v.id}')" class="px-2.5 py-1 bg-gray-100 text-gray-700 rounded-lg text-[11px] font-semibold">Editar</button>
+                                <button onclick="deleteVehicle('${v.id}')" class="px-2.5 py-1 bg-red-50 text-red-600 rounded-lg text-[11px] font-semibold">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        };
+
+        // --- GASTOS ---
+        document.getElementById('expense-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isSubmittingExpense || !currentUserId || !db) return;
+
+            const concepto = document.getElementById('exp-concepto').value.trim();
+            const categoria = document.getElementById('exp-categoria').value;
+            const fecha = document.getElementById('exp-fecha').value;
+            const valor = parseFormattedMoney(document.getElementById('exp-valor').value);
+
+            if (!concepto || !fecha) {
+                showToast("Completa el concepto y la fecha de gasto", "error");
+                return;
+            }
+            if (isNaN(valor) || valor <= 0) {
+                showToast("Ingresa un valor mayor a 0 para el gasto", "error");
+                return;
+            }
+
+            isSubmittingExpense = true;
+            const btn = document.getElementById('btn-save-expense');
+            if (btn) btn.disabled = true;
+
+            try {
+                const colRef = collection(db, 'parkcontrol_users', currentUserId, 'expenses');
+                await addDoc(colRef, {
+                    concepto,
+                    categoria,
+                    fecha,
+                    valor,
+                    createdAtMs: Date.now(),
+                    createdAt: serverTimestamp()
+                });
+                window.triggerNativeHaptic('success');
+                showToast("Gasto guardado correctamente");
+                document.getElementById('exp-concepto').value = '';
+                document.getElementById('exp-valor').value = '';
+            } catch (err) {
+                console.error(err);
+                showToast("Error al guardar el gasto", "error");
+            } finally {
+                isSubmittingExpense = false;
+                if (btn) btn.disabled = false;
+            }
+        });
+
+        window.deleteExpense = async (id) => {
+            if (!currentUserId || !db) return;
+            if (!confirm("¿Eliminar este gasto?")) return;
+            await deleteDoc(doc(db, 'parkcontrol_users', currentUserId, 'expenses', id));
+            showToast("Gasto eliminado");
+        };
+
+        window.setGastosCurrentMonth = function() {
+            const now = new Date();
+            const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            document.getElementById('exp-date-start').value = `${ym}-01`;
+            document.getElementById('exp-date-end').value = `${ym}-${String(lastDay).padStart(2, '0')}`;
+            renderGastosView();
+        };
+
+        window.clearGastosDates = function() {
+            document.getElementById('exp-date-start').value = '';
+            document.getElementById('exp-date-end').value = '';
+            renderGastosView();
+        };
+
+        window.renderGastosView = function() {
+            const container = document.getElementById('gastos-list');
+            if (!container) return;
+            const dStart = document.getElementById('exp-date-start')?.value || '';
+            const dEnd = document.getElementById('exp-date-end')?.value || '';
+
+            const filtered = allExpenses.filter(e => {
+                const f = e.fecha || '';
+                if (dStart && f < dStart) return false;
+                if (dEnd && f > dEnd) return false;
+                return true;
+            });
+            filtered.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+
+            const totalExp = filtered.reduce((acc, item) => acc + parseFloat(item.valor || 0), 0);
+            document.getElementById('exp-total-filtered').textContent = `Total Gastos: ${formatCOP(totalExp)}`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="text-center text-xs text-gray-400 py-10">No hay gastos registrados en este rango de fechas.</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(e => `
+                <div class="p-3 rounded-xl border border-gray-200 bg-white flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${e.categoria || 'Gasto'}</span>
+                            <span class="font-bold text-gray-900 text-xs md:text-sm truncate">${e.concepto}</span>
+                        </div>
+                        <p class="text-[11px] text-gray-500 mt-1">Fecha de gasto: <strong>${formatShortDate(e.fecha)}</strong></p>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span class="font-mono font-extrabold text-rose-600 text-sm">- ${formatCOP(e.valor)}</span>
+                        <button onclick="deleteExpense('${e.id}')" class="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs" title="Eliminar">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        // --- 3. PESTAÑA REPARTO UTILIDAD (GUARDAR, EDITAR, FILTRAR Y ELIMINAR) ---
+        document.getElementById('profit-share-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isSubmittingProfitShare || !currentUserId || !db) return;
+
+            const concepto = document.getElementById('ps-concepto').value.trim();
+            const fecha = document.getElementById('ps-fecha').value;
+            const valor = parseFormattedMoney(document.getElementById('ps-valor').value);
+
+            if (!concepto || !fecha) {
+                showToast("Completa el concepto y la fecha pago utilidad", "error");
+                return;
+            }
+            if (isNaN(valor) || valor <= 0) {
+                showToast("Ingresa un valor mayor a 0 para el reparto de utilidad", "error");
+                return;
+            }
+
+            isSubmittingProfitShare = true;
+            const btn = document.getElementById('btn-save-profit-share');
+            if (btn) btn.disabled = true;
+
+            try {
+                const colRef = collection(db, 'parkcontrol_users', currentUserId, 'profit_shares');
+                await addDoc(colRef, {
+                    concepto,
+                    fecha,
+                    valor,
+                    createdAtMs: Date.now(),
+                    createdAt: serverTimestamp()
+                });
+                window.triggerNativeHaptic('success');
+                showToast("Reparto de utilidad registrado");
+                document.getElementById('ps-concepto').value = '';
+                document.getElementById('ps-valor').value = '';
+            } catch (err) {
+                console.error(err);
+                showToast("Error al guardar reparto de utilidad", "error");
+            } finally {
+                isSubmittingProfitShare = false;
+                if (btn) btn.disabled = false;
+            }
+        });
+
+        window.setRepartoCurrentMonth = function() {
+            const now = new Date();
+            const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            document.getElementById('ps-date-start').value = `${ym}-01`;
+            document.getElementById('ps-date-end').value = `${ym}-${String(lastDay).padStart(2, '0')}`;
+            renderRepartoView();
+        };
+
+        window.clearRepartoDates = function() {
+            document.getElementById('ps-date-start').value = '';
+            document.getElementById('ps-date-end').value = '';
+            renderRepartoView();
+        };
+
+        window.renderRepartoView = function() {
+            const psContainer = document.getElementById('profit-share-list');
+            if (!psContainer) return;
+            const dStart = document.getElementById('ps-date-start')?.value || '';
+            const dEnd = document.getElementById('ps-date-end')?.value || '';
+
+            const filtered = allProfitShares.filter(ps => {
+                const f = ps.fecha || '';
+                if (dStart && f < dStart) return false;
+                if (dEnd && f > dEnd) return false;
+                return true;
+            });
+            filtered.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+
+            const totalPs = filtered.reduce((acc, item) => acc + parseFloat(item.valor || 0), 0);
+            const totEl = document.getElementById('ps-total-filtered');
+            if (totEl) totEl.textContent = `Total Repartido: ${formatCOP(totalPs)}`;
+
+            if (filtered.length === 0) {
+                psContainer.innerHTML = '<div class="text-center text-xs text-gray-400 py-10">No hay repartos de utilidad registrados en este rango de fechas.</div>';
+                return;
+            }
+
+            psContainer.innerHTML = filtered.map(ps => `
+                <div class="p-3 rounded-xl border border-indigo-100 bg-indigo-50/30 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="font-bold text-gray-900 text-xs md:text-sm block truncate">${ps.concepto}</span>
+                        <p class="text-[11px] text-gray-500 mt-0.5">Fecha pago utilidad: <strong>${formatShortDate(ps.fecha)}</strong></p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-mono font-extrabold text-indigo-700 text-sm">${formatCOP(ps.valor)}</span>
+                        <button onclick="openEditProfitShareModal('${ps.id}')" class="px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-semibold flex items-center gap-1" title="Editar reparto">
+                            <i class="ph ph-pencil-simple"></i> Editar
+                        </button>
+                        <button onclick="deleteProfitShare('${ps.id}')" class="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs" title="Eliminar">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.openEditProfitShareModal = (psId) => {
+            const ps = allProfitShares.find(x => x.id === psId);
+            if (!ps) return;
+            document.getElementById('eps-id').value = ps.id;
+            document.getElementById('eps-concepto').value = ps.concepto || '';
+            document.getElementById('eps-fecha').value = ps.fecha || '';
+            document.getElementById('eps-valor').value = formatThousandsNumber(ps.valor ?? 0);
+            document.getElementById('edit-profit-share-modal').classList.replace('hidden', 'flex');
+        };
+
+        window.closeEditProfitShareModal = () => {
+            document.getElementById('edit-profit-share-modal').classList.replace('flex', 'hidden');
+        };
+
+        window.saveEditedProfitShare = async () => {
+            if (!currentUserId || !db) return;
+            const id = document.getElementById('eps-id').value;
+            const concepto = document.getElementById('eps-concepto').value.trim();
+            const fecha = document.getElementById('eps-fecha').value;
+            const valor = parseFormattedMoney(document.getElementById('eps-valor').value);
+
+            if (!concepto || !fecha || isNaN(valor) || valor <= 0) {
+                showToast("Verifica los datos del reparto de utilidad", "error");
+                return;
+            }
+
+            try {
+                await updateDoc(doc(db, 'parkcontrol_users', currentUserId, 'profit_shares', id), {
+                    concepto,
+                    fecha,
+                    valor,
+                    updatedAt: serverTimestamp()
+                });
+                showToast("Reparto de utilidad actualizado");
+                closeEditProfitShareModal();
+            } catch (err) {
+                console.error(err);
+                showToast("Error al editar reparto de utilidad", "error");
+            }
+        };
+
+        window.deleteProfitShare = async (id) => {
+            if (!currentUserId || !db) return;
+            if (!confirm("¿Eliminar este registro de reparto de utilidad?")) return;
+            await deleteDoc(doc(db, 'parkcontrol_users', currentUserId, 'profit_shares', id));
+            showToast("Reparto de utilidad eliminado");
+        };
+
+        // --- HISTORIAL DE PAGOS + REPORTE PDF ---
+        window.setHistorialCurrentMonth = function() {
+            const now = new Date();
+            const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            document.getElementById('hist-date-start').value = `${ym}-01`;
+            document.getElementById('hist-date-end').value = `${ym}-${String(lastDay).padStart(2, '0')}`;
+            renderHistorialView();
+        };
+
+        window.clearHistorialDates = function() {
+            document.getElementById('hist-date-start').value = '';
+            document.getElementById('hist-date-end').value = '';
+            document.getElementById('hist-search').value = '';
+            renderHistorialView();
+        };
+
+        function getFilteredFinancialData() {
+            const q = (document.getElementById('hist-search')?.value || '').toLowerCase().trim();
+            const dStart = document.getElementById('hist-date-start')?.value || '';
+            const dEnd = document.getElementById('hist-date-end')?.value || '';
+
+            const filteredPayments = allPayments.filter(p => {
+                const ymd = resolvePaymentYMD(p);
+                if (dStart && ymd && ymd < dStart) return false;
+                if (dEnd && ymd && ymd > dEnd) return false;
+                if (q && !`${p.nombre} ${p.placa} ${p.fechaPago}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            filteredPayments.sort((a, b) => resolvePaymentYMD(b).localeCompare(resolvePaymentYMD(a)));
+
+            const filteredExpenses = allExpenses.filter(e => {
+                const ymd = e.fecha || '';
+                if (dStart && ymd < dStart) return false;
+                if (dEnd && ymd > dEnd) return false;
+                return true;
+            });
+            filteredExpenses.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+
+            const filteredProfitShares = allProfitShares.filter(ps => {
+                const ymd = ps.fecha || '';
+                if (dStart && ymd < dStart) return false;
+                if (dEnd && ymd > dEnd) return false;
+                return true;
+            });
+            filteredProfitShares.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+
+            const sumIngresos = filteredPayments.reduce((acc, item) => acc + parseFloat(item.valorPago || 0), 0);
+            const sumGastos = filteredExpenses.reduce((acc, item) => acc + parseFloat(item.valor || 0), 0);
+            const utilidadNeta = sumIngresos - sumGastos;
+            const sumReparto = filteredProfitShares.reduce((acc, item) => acc + parseFloat(item.valor || 0), 0);
+            const diferenciaComprobacion = utilidadNeta - sumReparto;
+
+            let estadoComprobacion = 'Cuadrado exacto ($ 0)';
+            if (diferenciaComprobacion > 0) {
+                estadoComprobacion = `Falta por repartir ${formatCOP(diferenciaComprobacion)}`;
+            } else if (diferenciaComprobacion < 0) {
+                estadoComprobacion = `Se repartió de más ${formatCOP(Math.abs(diferenciaComprobacion))}`;
+            }
+
+            return {
+                filteredPayments,
+                filteredExpenses,
+                filteredProfitShares,
+                sumIngresos,
+                sumGastos,
+                utilidadNeta,
+                sumReparto,
+                diferenciaComprobacion,
+                estadoComprobacion,
+                dStart,
+                dEnd
+            };
+        }
+
+        window.renderHistorialView = function() {
+            const container = document.getElementById('historial-list');
+            if (!container) return;
+
+            const {
+                filteredPayments,
+                sumIngresos,
+                sumGastos,
+                utilidadNeta,
+                sumReparto,
+                diferenciaComprobacion,
+                estadoComprobacion
+            } = getFilteredFinancialData();
+
+            document.getElementById('hist-sum-ingresos').textContent = formatCOP(sumIngresos);
+            document.getElementById('hist-sum-gastos').textContent = formatCOP(sumGastos);
+            document.getElementById('hist-sum-neta').textContent = formatCOP(utilidadNeta);
+            document.getElementById('hist-sum-reparto').textContent = formatCOP(sumReparto);
+
+            const chkBox = document.getElementById('hist-check-box');
+            const chkVal = document.getElementById('hist-check-value');
+            if (chkBox && chkVal) {
+                chkVal.textContent = estadoComprobacion;
+                if (diferenciaComprobacion === 0) {
+                    chkBox.className = 'col-span-2 md:col-span-1 bg-green-50 px-3 py-1.5 rounded-lg border border-green-300';
+                    chkVal.className = 'text-xs font-mono font-extrabold text-green-700 block';
+                } else if (diferenciaComprobacion > 0) {
+                    chkBox.className = 'col-span-2 md:col-span-1 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-300';
+                    chkVal.className = 'text-xs font-mono font-extrabold text-amber-800 block';
+                } else {
+                    chkBox.className = 'col-span-2 md:col-span-1 bg-red-50 px-3 py-1.5 rounded-lg border border-red-300';
+                    chkVal.className = 'text-xs font-mono font-extrabold text-red-700 block';
+                }
+            }
+
+            if (filteredPayments.length === 0) {
+                container.innerHTML = '<div class="text-center text-xs text-gray-400 py-10">No se encontraron pagos en el rango de fechas seleccionado.</div>';
+            } else {
+                container.innerHTML = filteredPayments.map(p => `
+                    <div class="p-3 rounded-xl border border-gray-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2 py-0.5 bg-gray-900 text-white font-mono font-bold text-xs rounded">${p.placa}</span>
+                                <span class="font-bold text-gray-900 text-xs md:text-sm truncate">${p.nombre}</span>
+                            </div>
+                            <p class="text-[11px] text-gray-500 mt-1">Pagado el <strong>${p.fechaPago}</strong> · Cubre: ${formatShortDate(p.rangoInicio)} al ${formatShortDate(p.rangoFin)}</p>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                            <div class="text-left sm:text-right">
+                                <p class="font-mono font-extrabold text-green-700 text-sm">${formatCOP(p.valorPago)}</p>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-bold">Recibo OK</span>
+                            </div>
+                            <button onclick="openEditPaymentModal('${p.id}')" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold flex items-center gap-1" title="Corregir pago">
+                                <i class="ph ph-pencil-simple"></i> Editar
+                            </button>
+                            <button onclick="deletePaymentRecord('${p.id}')" class="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs" title="Eliminar recibo">✕</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        };
+
+        window.openEditPaymentModal = (paymentId) => {
+            const p = allPayments.find(x => x.id === paymentId);
+            if (!p) return;
+            document.getElementById('ep-id').value = p.id;
+            document.getElementById('ep-vehicle-id').value = p.vehicleId || '';
+            document.getElementById('ep-client-label').textContent = `${p.nombre} · ${p.placa}`;
+            document.getElementById('ep-date').value = resolvePaymentYMD(p) || '';
+            document.getElementById('ep-amount').value = formatThousandsNumber(p.valorPago ?? 0);
+            document.getElementById('ep-range-start').value = p.rangoInicio || '';
+            document.getElementById('ep-range-end').value = p.rangoFin || '';
+            document.getElementById('edit-payment-modal').classList.replace('hidden', 'flex');
+        };
+
+        window.closeEditPaymentModal = () => {
+            document.getElementById('edit-payment-modal').classList.replace('flex', 'hidden');
+        };
+
+        window.saveEditedPayment = async () => {
+            if (!currentUserId || !db) return;
+            const pid = document.getElementById('ep-id').value;
+            const payDateYMD = document.getElementById('ep-date').value;
+            const amount = parseFormattedMoney(document.getElementById('ep-amount').value);
+            const rStart = document.getElementById('ep-range-start').value;
+            const rEnd = document.getElementById('ep-range-end').value;
+            const shortPayDate = formatShortDate(payDateYMD);
+
+            try {
+                const pRef = doc(db, 'parkcontrol_users', currentUserId, 'payments', pid);
+                await updateDoc(pRef, {
+                    payDateYMD: payDateYMD,
+                    fechaPago: shortPayDate,
+                    valorPago: amount,
+                    rangoInicio: rStart,
+                    rangoFin: rEnd,
+                    updatedAt: serverTimestamp()
+                });
+
+                showToast("Pago corregido correctamente");
+                closeEditPaymentModal();
+            } catch (err) {
+                console.error(err);
+                showToast("Error al corregir el pago", "error");
+            }
+        };
+
+        window.deletePaymentRecord = async (pid) => {
+            if (!currentUserId || !db) return;
+            if (!confirm("¿Eliminar este recibo del historial?")) return;
+            await deleteDoc(doc(db, 'parkcontrol_users', currentUserId, 'payments', pid));
+            showToast("Recibo eliminado");
+        };
+
+        window.exportFinancialReportPDF = function() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                alert("La librería PDF aún está cargando. Verifica tu conexión a internet e intenta de nuevo.");
+                return;
+            }
+
+            const {
+                filteredPayments,
+                filteredExpenses,
+                filteredProfitShares,
+                sumIngresos,
+                sumGastos,
+                utilidadNeta,
+                sumReparto,
+                diferenciaComprobacion,
+                estadoComprobacion,
+                dStart,
+                dEnd
+            } = getFilteredFinancialData();
+
+            const { jsPDF } = window.jspdf;
+            const docPdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+
+            const periodoLabel = (dStart || dEnd)
+                ? `Del ${dStart ? formatShortDate(dStart) : 'Inicio'} al ${dEnd ? formatShortDate(dEnd) : 'Hoy'}`
+                : 'Histórico Completo';
+
+            function drawSectionHeading(titleText, currentY) {
+                if (currentY > 245) {
+                    docPdf.addPage();
+                    currentY = 18;
+                }
+                docPdf.setTextColor(15, 118, 110);
+                docPdf.setFontSize(11);
+                docPdf.setFont('helvetica', 'bold');
+                docPdf.text(titleText, 14, currentY);
+                return currentY + 4;
+            }
+
+            docPdf.setFillColor(15, 118, 110);
+            docPdf.rect(0, 0, 216, 28, 'F');
+            docPdf.setTextColor(255, 255, 255);
+            docPdf.setFontSize(16);
+            docPdf.setFont('helvetica', 'bold');
+            docPdf.text('ParkControl Pro - Reporte Financiero de Parqueadero', 14, 13);
+            docPdf.setFontSize(9.5);
+            docPdf.setFont('helvetica', 'normal');
+            docPdf.text(`Periodo analizado: ${periodoLabel}   |   Generado: ${new Date().toLocaleDateString('es-CO')}`, 14, 21);
+
+            let tableStartY = drawSectionHeading('1. Resumen General y Comprobación de Utilidad', 38);
+
+            docPdf.autoTable({
+                startY: tableStartY,
+                head: [['Ingresos', 'Gastos', 'Utilidad Neta', 'Reparto Utilidad', 'Comprobación']],
+                body: [[
+                    formatCOP(sumIngresos),
+                    formatCOP(sumGastos),
+                    formatCOP(utilidadNeta),
+                    formatCOP(sumReparto),
+                    estadoComprobacion
+                ]],
+                theme: 'grid',
+                headStyles: { fillColor: [241, 245, 249], textColor: [30, 41, 59], fontStyle: 'bold', halign: 'center', fontSize: 8.5 },
+                bodyStyles: { fontSize: 9, fontStyle: 'bold', halign: 'center' },
+                columnStyles: {
+                    4: {
+                        textColor: diferenciaComprobacion === 0 ? [21, 128, 61] : (diferenciaComprobacion > 0 ? [180, 83, 9] : [185, 28, 28])
+                    }
+                },
+                margin: { left: 14, right: 14 }
+            });
+
+            const monthlyMap = new Map();
+            filteredPayments.forEach(p => {
+                const mk = resolvePaymentYMD(p).substring(0, 7) || 'Sin fecha';
+                if (!monthlyMap.has(mk)) monthlyMap.set(mk, { ing: 0, gas: 0, rep: 0 });
+                monthlyMap.get(mk).ing += parseFloat(p.valorPago || 0);
+            });
+            filteredExpenses.forEach(e => {
+                const mk = (e.fecha || '').substring(0, 7) || 'Sin fecha';
+                if (!monthlyMap.has(mk)) monthlyMap.set(mk, { ing: 0, gas: 0, rep: 0 });
+                monthlyMap.get(mk).gas += parseFloat(e.valor || 0);
+            });
+            filteredProfitShares.forEach(ps => {
+                const mk = (ps.fecha || '').substring(0, 7) || 'Sin fecha';
+                if (!monthlyMap.has(mk)) monthlyMap.set(mk, { ing: 0, gas: 0, rep: 0 });
+                monthlyMap.get(mk).rep += parseFloat(ps.valor || 0);
+            });
+
+            const monthlyRows = Array.from(monthlyMap.entries())
+                .sort((a, b) => a[0].localeCompare(b[0]))
+                .map(([mk, vals]) => {
+                    const netaMes = vals.ing - vals.gas;
+                    const difMes = netaMes - vals.rep;
+                    const estadoMes = difMes === 0 ? 'Cuadrado' : (difMes > 0 ? `Falta ${formatCOP(difMes)}` : `De más ${formatCOP(Math.abs(difMes))}`);
+                    return [
+                        formatMonthLabel(mk),
+                        formatCOP(vals.ing),
+                        formatCOP(vals.gas),
+                        formatCOP(netaMes),
+                        formatCOP(vals.rep),
+                        estadoMes
+                    ];
+                });
+
+            tableStartY = drawSectionHeading('2. Desglose de Utilidad Neta y Reparto por Mes', docPdf.lastAutoTable.finalY + 12);
+
+            docPdf.autoTable({
+                startY: tableStartY,
+                head: [['Mes', 'Ingresos', 'Gastos', 'Utilidad Neta', 'Repartido', 'Comprobación']],
+                body: monthlyRows.length > 0 ? monthlyRows : [['Sin movimientos', '$ 0', '$ 0', '$ 0', '$ 0', 'Cuadrado']],
+                theme: 'striped',
+                headStyles: { fillColor: [15, 118, 110], textColor: [255, 255, 255], fontSize: 8.5 },
+                styles: { fontSize: 8.5, cellPadding: 2.5 },
+                columnStyles: {
+                    1: { halign: 'right' },
+                    2: { halign: 'right' },
+                    3: { halign: 'right', fontStyle: 'bold' },
+                    4: { halign: 'right' },
+                    5: { halign: 'center', fontStyle: 'bold' }
+                },
+                margin: { left: 14, right: 14 }
+            });
+
+            tableStartY = drawSectionHeading(`3. Detalle de Reparto de Utilidad (${filteredProfitShares.length})`, docPdf.lastAutoTable.finalY + 12);
+
+            const psRows = filteredProfitShares.map(ps => [
+                formatShortDate(ps.fecha),
+                ps.concepto || '',
+                formatCOP(ps.valor)
+            ]);
+
+            docPdf.autoTable({
+                startY: tableStartY,
+                head: [['Fecha pago utilidad', 'Concepto / Descripción', 'Valor pagado utilidad']],
+                body: psRows.length > 0 ? psRows : [['-', 'No hay repartos de utilidad registrados en este rango', '$ 0']],
+                theme: 'striped',
+                headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255], fontSize: 8.5 },
+                styles: { fontSize: 8, cellPadding: 2.2 },
+                columnStyles: { 2: { halign: 'right', fontStyle: 'bold' } },
+                margin: { left: 14, right: 14 }
+            });
+
+            tableStartY = drawSectionHeading(`4. Detalle de Pagos Recibidos (${filteredPayments.length})`, docPdf.lastAutoTable.finalY + 12);
+
+            const payRows = filteredPayments.map(p => [
+                p.fechaPago || '',
+                p.placa || '',
+                p.nombre || '',
+                `${formatShortDate(p.rangoInicio)} - ${formatShortDate(p.rangoFin)}`,
+                formatCOP(p.valorPago)
+            ]);
+
+            docPdf.autoTable({
+                startY: tableStartY,
+                head: [['Fecha Pago', 'Placa', 'Cliente', 'Periodo Cubierto', 'Valor']],
+                body: payRows.length > 0 ? payRows : [['-', '-', 'No hay pagos registrados en este rango', '-', '$ 0']],
+                theme: 'striped',
+                headStyles: { fillColor: [13, 148, 136], textColor: [255, 255, 255], fontSize: 8.5 },
+                styles: { fontSize: 8, cellPadding: 2.2 },
+                columnStyles: { 4: { halign: 'right', fontStyle: 'bold' } },
+                margin: { left: 14, right: 14 }
+            });
+
+            tableStartY = drawSectionHeading(`5. Detalle de Gastos del Periodo (${filteredExpenses.length})`, docPdf.lastAutoTable.finalY + 12);
+
+            const expRows = filteredExpenses.map(e => [
+                formatShortDate(e.fecha),
+                e.categoria || 'General',
+                e.concepto || '',
+                formatCOP(e.valor)
+            ]);
+
+            docPdf.autoTable({
+                startY: tableStartY,
+                head: [['Fecha de gasto', 'Categoría', 'Concepto', 'Valor']],
+                body: expRows.length > 0 ? expRows : [['-', '-', 'No hay gastos registrados en este rango', '$ 0']],
+                theme: 'striped',
+                headStyles: { fillColor: [225, 29, 72], textColor: [255, 255, 255], fontSize: 8.5 },
+                styles: { fontSize: 8, cellPadding: 2.2 },
+                columnStyles: { 3: { halign: 'right', fontStyle: 'bold' } },
+                margin: { left: 14, right: 14 }
+            });
+
+            const fileName = `Reporte_Parqueadero_${dStart || 'Inicio'}_a_${dEnd || 'Hoy'}.pdf`;
+
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.exportPdfFile) {
+                const dataUri = docPdf.output('datauristring');
+                const base64 = dataUri.split(',')[1];
+                window.webkit.messageHandlers.exportPdfFile.postMessage({ fileName, base64 });
+            } else {
+                docPdf.save(fileName);
+            }
+            showToast("Reporte PDF generado");
+        };
+
+        // --- REGISTRAR PAGO / ABONO PARCIAL ---
+        let _activeModalDebt = 0;
+        window.openPayModal = (id) => {
+            const v = allVehicles.find(x => x.id === id);
+            if (!v) return;
+            const st = evaluateVehicleCycleStatus(v);
+            _activeModalDebt = st.isDue && st.totalDebt > 0 ? st.totalDebt : (v.valorPago || 50000);
+
+            document.getElementById('pay-client-id').value = v.id;
+            document.getElementById('pay-modal-client-label').textContent = `${v.nombre} · ${v.placa}`;
+            document.getElementById('pay-modal-current-debt').textContent = formatCOP(_activeModalDebt);
+
+            const now = new Date();
+            const todayYMD = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            document.getElementById('pay-date').value = todayYMD;
+            document.getElementById('pay-amount').value = formatThousandsNumber(_activeModalDebt);
+
+            document.getElementById('pay-range-start').value = st.activeRangeStart;
+            document.getElementById('pay-range-end').value = st.activeRangeEnd;
+            updatePayModalRemainingHint();
+
+            document.getElementById('pay-modal').classList.replace('hidden', 'flex');
+        };
+
+        window.updatePayModalRemainingHint = function() {
+            const paidNow = parseFormattedMoney(document.getElementById('pay-amount')?.value);
+            const hint = document.getElementById('pay-remaining-hint');
+            if (!hint) return;
+            const rem = _activeModalDebt - paidNow;
+            if (paidNow > 0 && rem > 0) {
+                hint.classList.remove('hidden');
+                hint.textContent = `Abono parcial: quedará un saldo pendiente por cobrar de ${formatCOP(rem)}.`;
+            } else {
+                hint.classList.add('hidden');
+            }
+        };
+
+        window.closePayModal = () => {
+            document.getElementById('pay-modal').classList.replace('flex', 'hidden');
+        };
+
+        window.confirmRegisterPayment = async () => {
+            if (!currentUserId || !db) return;
+            const id = document.getElementById('pay-client-id').value;
+            const v = allVehicles.find(x => x.id === id);
+            if (!v) return;
+
+            const payDateYMD = document.getElementById('pay-date').value;
+            const amount = parseFormattedMoney(document.getElementById('pay-amount').value);
+            if (!payDateYMD) {
+                showToast("Debes ingresar la fecha de pago", "error");
+                return;
+            }
+            if (isNaN(amount) || amount <= 0) {
+                showToast("Ingresa un valor pagado mayor a 0", "error");
+                return;
+            }
+
+            const rStart = document.getElementById('pay-range-start').value;
+            const rEnd = document.getElementById('pay-range-end').value;
+            const sendReceipt = document.getElementById('pay-send-receipt').checked;
+            const shortPayDate = formatShortDate(payDateYMD);
+            const remainingAfter = Math.max(0, _activeModalDebt - amount);
+            const paidMonthKey = (rEnd || payDateYMD).substring(0, 7);
+
+            try {
+                const pCol = collection(db, 'parkcontrol_users', currentUserId, 'payments');
+                await addDoc(pCol, {
+                    vehicleId: id,
+                    nombre: v.nombre,
+                    cedula: v.cedula || '',
+                    placa: v.placa,
+                    payDateYMD: payDateYMD,
+                    fechaPago: shortPayDate,
+                    rangoInicio: rStart,
+                    rangoFin: rEnd,
+                    valorPago: amount,
+                    createdAtMs: Date.now(),
+                    createdAt: serverTimestamp()
+                });
+
+                const vRef = doc(db, 'parkcontrol_users', currentUserId, 'vehicles', id);
+                await updateDoc(vRef, {
+                    paymentStatus: remainingAfter <= 0 ? 'paid' : 'pending',
+                    paidMonthKey: remainingAfter <= 0 ? paidMonthKey : (v.paidMonthKey || ''),
+                    fechaPago: remainingAfter <= 0 ? shortPayDate : `Abono ${formatCOP(amount)} (${shortPayDate})`,
+                    rangoFin: rEnd,
+                    updatedAt: serverTimestamp()
+                });
+
+                window.triggerNativeHaptic('success');
+                showToast(remainingAfter > 0 ? `Abono registrado. Saldo pendiente: ${formatCOP(remainingAfter)}` : `Pago completo registrado para ${v.placa}`);
+                closePayModal();
+
+                if (sendReceipt && v.telefono) {
+                    const firstName = (v.nombre || '').trim().split(/\s+/)[0] || 'Cliente';
+                    const saldoTxt = remainingAfter > 0 ? ` Queda un saldo pendiente de *${formatCOP(remainingAfter)}*.` : '';
+                    const receiptMsg = `Hola ${firstName}, confirmamos la recepción de tu pago de parqueadero para la moto de placa *${v.placa}* por valor de *${formatCOP(amount)}* (Fecha: ${shortPayDate}, periodo: ${formatShortDate(rStart)} al ${formatShortDate(rEnd)}).${saldoTxt} ¡Muchas gracias!`;
+                    window.launchWhatsAppCobro(v.telefono, receiptMsg);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Error al registrar el pago", "error");
+            }
+        };
+
+        window.markPaidFromNative = async function(id) {
+            const v = allVehicles.find(x => x.id === id);
+            if (!v || !currentUserId || !db) return;
+            const now = new Date();
+            const todayYMD = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const curMonthKey = todayYMD.substring(0, 7);
+            const st = evaluateVehicleCycleStatus(v);
+            const amountToPay = st.isDue && st.totalDebt > 0 ? st.totalDebt : (v.valorPago || 50000);
+            const shortPayDate = formatShortDate(todayYMD);
+
+            await addDoc(collection(db, 'parkcontrol_users', currentUserId, 'payments'), {
+                vehicleId: id,
+                nombre: v.nombre,
+                cedula: v.cedula || '',
+                placa: v.placa,
+                payDateYMD: todayYMD,
+                fechaPago: shortPayDate,
+                rangoInicio: st.activeRangeStart,
+                rangoFin: st.activeRangeEnd,
+                valorPago: amountToPay,
+                createdAtMs: Date.now(),
+                createdAt: serverTimestamp()
+            });
+
+            await updateDoc(doc(db, 'parkcontrol_users', currentUserId, 'vehicles', id), {
+                paymentStatus: 'paid',
+                paidMonthKey: curMonthKey,
+                fechaPago: shortPayDate,
+                rangoFin: st.activeRangeEnd
+            });
+            showToast(`Pago registrado desde notificación: ${v.placa}`);
+        };
+
+        // --- EDITAR Y ELIMINAR MOTO ---
+        window.openEditModal = (id) => {
+            const v = allVehicles.find(x => x.id === id);
+            if (!v) return;
+            const st = evaluateVehicleCycleStatus(v);
+            document.getElementById('e-id').value = v.id;
+            document.getElementById('e-nombre').value = v.nombre || '';
+            document.getElementById('e-cedula').value = v.cedula || '';
+            document.getElementById('e-telefono').value = v.telefono || '';
+            document.getElementById('e-placa').value = v.placa || '';
+            document.getElementById('e-rango-inicio').value = v.rangoInicio || st.activeRangeStart || '';
+            document.getElementById('e-estado').value = st.code === 'paid' ? 'paid' : 'pending';
+            document.getElementById('e-fecha-pago').value = v.fechaPago || '';
+            document.getElementById('e-valor').value = formatThousandsNumber(v.valorPago ?? 50000);
+            document.getElementById('edit-modal').classList.replace('hidden', 'flex');
+        };
+
+        window.closeEditModal = () => {
+            document.getElementById('edit-modal').classList.replace('flex', 'hidden');
+        };
+
+        window.saveEditedVehicle = async () => {
+            if (!currentUserId || !db) return;
+            const id = document.getElementById('e-id').value;
+            const st = document.getElementById('e-estado').value;
+            const rStart = document.getElementById('e-rango-inicio').value;
+            const monthlyVal = parseFormattedMoney(document.getElementById('e-valor').value);
+            const proration = calculateFirstMonthProration(rStart, monthlyVal);
+            const now = new Date();
+            const curMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+            try {
+                const vRef = doc(db, 'parkcontrol_users', currentUserId, 'vehicles', id);
+                await updateDoc(vRef, {
+                    nombre: document.getElementById('e-nombre').value.trim(),
+                    cedula: document.getElementById('e-cedula').value.trim(),
+                    telefono: document.getElementById('e-telefono').value.trim(),
+                    placa: document.getElementById('e-placa').value.trim().toUpperCase(),
+                    rangoInicio: rStart,
+                    rangoFin: proration.endYMD,
+                    firstMonthAmount: proration.amount,
+                    paymentStatus: st,
+                    paidMonthKey: st === 'paid' ? curMonthKey : '',
+                    fechaPago: document.getElementById('e-fecha-pago').value.trim(),
+                    valorPago: monthlyVal,
+                    updatedAt: serverTimestamp()
+                });
+                showToast("Registro actualizado");
+                closeEditModal();
+            } catch (err) {
+                console.error(err);
+                showToast("Error al guardar cambios", "error");
+            }
+        };
+
+        window.deleteVehicle = async (id) => {
+            if (!currentUserId || !db) return;
+            if (!confirm("¿Eliminar esta moto del parqueadero?")) return;
+            await deleteDoc(doc(db, 'parkcontrol_users', currentUserId, 'vehicles', id));
+            showToast("Moto eliminada");
+        };
+
+        // 1 & 2. Formulario Nueva Moto:
+        // - Exige Fecha de Pago cuando el estado es "Pagado / Al día (primer periodo)"
+        // - Solo acepta fecha válida (input date con calendario en el mes en curso)
+        document.getElementById('vehicle-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isSubmittingVehicle || !currentUserId || !db) return;
+
+            const nombre = document.getElementById('f-nombre').value.trim();
+            const placa = document.getElementById('f-placa').value.trim().toUpperCase();
+            const rStart = document.getElementById('f-rango-inicio').value;
+            const monthlyVal = parseFormattedMoney(document.getElementById('f-valor').value);
+            const st = document.getElementById('f-estado-pago').value;
+            const payDateYMD = document.getElementById('f-fecha-pago').value;
+
+            if (!nombre || !placa || !rStart || monthlyVal <= 0) {
+                showToast("Completa los campos obligatorios y el valor de la mensualidad", "error");
+                return;
+            }
+
+            const proration = calculateFirstMonthProration(rStart, monthlyVal);
+            let initialPaidAmt = 0;
+
+            if (st === 'paid') {
+                initialPaidAmt = parseFormattedMoney(document.getElementById('f-initial-paid-amount')?.value);
+                if (isNaN(initialPaidAmt) || initialPaidAmt <= 0) {
+                    showToast("Debes ingresar el valor pagado del primer periodo", "error");
+                    document.getElementById('f-initial-paid-amount')?.focus();
+                    return;
+                }
+                if (!payDateYMD) {
+                    showToast("Debes seleccionar la Fecha de Pago para registrar el pago", "error");
+                    document.getElementById('f-fecha-pago')?.focus();
+                    return;
+                }
+            }
+
+            isSubmittingVehicle = true;
+            const btn = document.getElementById('btn-save-vehicle');
+            if (btn) btn.disabled = true;
+
+            const startMonthKey = rStart.substring(0, 7);
+            const isFullFirstPaid = (st === 'paid' && initialPaidAmt >= proration.amount);
+
+            let fechaPagoVal = 'Pendiente';
+            if (st === 'paid') {
+                fechaPagoVal = isFullFirstPaid
+                    ? formatShortDate(payDateYMD)
+                    : `Abono ${formatCOP(initialPaidAmt)} (${formatShortDate(payDateYMD)})`;
+            } else if (payDateYMD) {
+                fechaPagoVal = formatShortDate(payDateYMD);
+            }
+
+            try {
+                const colRef = collection(db, 'parkcontrol_users', currentUserId, 'vehicles');
+                const docRef = await addDoc(colRef, {
+                    nombre,
+                    cedula: document.getElementById('f-cedula').value.trim(),
+                    telefono: document.getElementById('f-telefono').value.trim(),
+                    placa,
+                    rangoInicio: rStart,
+                    rangoFin: proration.endYMD,
+                    firstMonthAmount: proration.amount,
+                    paymentStatus: isFullFirstPaid ? 'paid' : 'pending',
+                    paidMonthKey: isFullFirstPaid ? startMonthKey : '',
+                    fechaPago: fechaPagoVal,
+                    valorPago: monthlyVal,
+                    createdAt: serverTimestamp()
+                });
+
+                if (st === 'paid' && initialPaidAmt > 0) {
+                    await addDoc(collection(db, 'parkcontrol_users', currentUserId, 'payments'), {
+                        vehicleId: docRef.id,
+                        nombre,
+                        cedula: document.getElementById('f-cedula').value.trim(),
+                        placa,
+                        payDateYMD: payDateYMD,
+                        fechaPago: formatShortDate(payDateYMD),
+                        rangoInicio: rStart,
+                        rangoFin: proration.endYMD,
+                        valorPago: initialPaidAmt,
+                        createdAtMs: Date.now(),
+                        createdAt: serverTimestamp()
+                    });
+                }
+
+                window.triggerNativeHaptic('success');
+                const remFirst = Math.max(0, proration.amount - initialPaidAmt);
+                showToast(st === 'paid' && remFirst > 0
+                    ? `Moto registrada con abono de ${formatCOP(initialPaidAmt)}. Saldo pendiente: ${formatCOP(remFirst)}`
+                    : "Moto registrada correctamente");
+                e.target.reset();
+                document.getElementById('f-valor').value = '50.000';
+                setDefaultMonthDates();
+                toggleInitialPaymentFields();
+                switchView('directorio');
+            } catch (err) {
+                console.error(err);
+                showToast("Error al guardar moto", "error");
+            } finally {
+                isSubmittingVehicle = false;
+                if (btn) btn.disabled = false;
+            }
+        });
+
+        window.seedExampleClients = async () => {
+            if (!currentUserId || !db) return;
+            const samples = [
+                { nombre: "Sonia Esperanza Espinel Ochoa", cedula: "37.443.114", telefono: "313-254-7153", placa: "DMO-47D", rangoInicio: "2026-11-01", rangoFin: "2026-11-30", firstMonthAmount: 50000, fechaPago: "1/11/2026", valorPago: 50000, paymentStatus: "paid", paidMonthKey: "2026-11" },
+                { nombre: "Heymar Yadir Maldonado Gonzalez", cedula: "1.092.011.955", telefono: "317-832-7091", placa: "NNC-90H", rangoInicio: "2026-10-01", rangoFin: "2026-11-30", firstMonthAmount: 50000, fechaPago: "4/11/2026", valorPago: 50000, paymentStatus: "paid", paidMonthKey: "2026-11" },
+                { nombre: "Sandra Milena Espinel Ochoa", cedula: "1.090.363.052", telefono: "/@misan2801", placa: "JXF-30G", rangoInicio: "2026-11-15", rangoFin: "2026-11-30", firstMonthAmount: 27000, fechaPago: "15/11/2026", valorPago: 50000, paymentStatus: "paid", paidMonthKey: "2026-11" },
+                { nombre: "Vanessa Restrepo", cedula: "1.090.440.761", telefono: "321-202-4343", placa: "KRA-22H", rangoInicio: "2026-11-01", rangoFin: "2026-11-30", firstMonthAmount: 50000, fechaPago: "2/11/2026", valorPago: 50000, paymentStatus: "paid", paidMonthKey: "2026-11" },
+                { nombre: "Sandy Peñaranda", cedula: "1.090.413.217", telefono: "313-326-3764", placa: "NGX-98D", rangoInicio: "2026-11-01", rangoFin: "2026-11-30", firstMonthAmount: 50000, fechaPago: "1/11/2026", valorPago: 50000, paymentStatus: "paid", paidMonthKey: "2026-11" }
+            ];
+            const batch = writeBatch(db);
+            const colRef = collection(db, 'parkcontrol_users', currentUserId, 'vehicles');
+            samples.forEach(item => batch.set(doc(colRef), { ...item, createdAt: serverTimestamp() }));
+            await batch.commit();
+            showToast("5 registros de ejemplo cargados");
+        };
+
+        window.exportParkingCSV = () => {
+            const headers = ["No.", "Nombre", "Cedula", "Telefono", "Placa", "Fecha Inicio", "Modalidad", "Rango Cobro Actual", "Ultimo Pago", "Valor mensual", "Periodos pendientes", "Saldo pendiente", "Estado"];
+            const sortedAll = [...allVehicles].sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+            const rows = sortedAll.map((v, idx) => {
+                const st = evaluateVehicleCycleStatus(v);
+                return [
+                    idx + 1,
+                    `"${(v.nombre || '').replace(/"/g, '""')}"`,
+                    `"${(v.cedula || '').replace(/"/g, '""')}"`,
+                    `"${(v.telefono || '').replace(/"/g, '""')}"`,
+                    `"${(v.placa || '').replace(/"/g, '""')}"`,
+                    `"${formatShortDate(v.rangoInicio)}"`,
+                    `"Mensualidad"`,
+                    `"${formatShortDate(st.activeRangeStart)} AL ${formatShortDate(st.activeRangeEnd)}"`,
+                    `"${(v.fechaPago || '').replace(/"/g, '""')}"`,
+                    v.valorPago || 0,
+                    st.pendingMonths.length,
+                    st.totalDebt,
+                    `"${st.label}"`
+                ].join(',');
+            });
+            const csv = "\uFEFF" + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Motos_Registradas_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Archivo CSV de Motos Registradas descargado");
+        };
+
+        window.syncAllParkingNotifications = function() {
+            if (!window.webkit || !window.webkit.messageHandlers || !window.webkit.messageHandlers.syncParkingNotifications) return;
+            const rCfg = window.getReminderSettings();
+            if (!rCfg.enabled) {
+                window.webkit.messageHandlers.syncParkingNotifications.postMessage({ waMode: window.getWaMode(), reminders: [] });
+                return;
+            }
+
+            const reminders = [];
+            const now = new Date();
+            for (let mOffset = 0; mOffset <= 1; mOffset++) {
+                const targetDate = new Date(now.getFullYear(), now.getMonth() + mOffset, 1);
+                const y = targetDate.getFullYear();
+                const m = targetDate.getMonth() + 1;
+                const monthKey = `${y}-${String(m).padStart(2, '0')}`;
+                const daysToNotify = rCfg.daysRange === '1-5+mora' ? [1, 2, 3, 4, 5, 6, 8, 10] : [1, 2, 3, 4, 5];
+
+                allVehicles.forEach(v => {
+                    const st = evaluateVehicleCycleStatus(v);
+                    if (!st.isDue && mOffset === 0) return;
+                    const cleanPhone = (v.telefono || '').replace(/[^\d]/g, '');
+                    const phoneWithCode = (cleanPhone.length === 10 && cleanPhone.startsWith('3')) ? '57' + cleanPhone : cleanPhone;
+                    const msgText = buildCobroMessage(v);
+                    const waQuery = phoneWithCode ? `phone=${phoneWithCode}&text=${encodeURIComponent(msgText)}` : `text=${encodeURIComponent(msgText)}`;
+
+                    daysToNotify.forEach(dayNum => {
+                        const dateStr = `${monthKey}-${String(dayNum).padStart(2, '0')}`;
+                        reminders.push({
+                            notifId: `park_${v.id}_${monthKey}_${dayNum}`,
+                            clientId: v.id,
+                            title: dayNum <= 5 ? `🅿️ Cobro Parqueadero (Día ${dayNum}/5): ${v.placa}` : `⚠️ Mensualidad en Mora: ${v.placa}`,
+                            body: `${v.nombre} · ${formatCOP(st.totalDebt || v.valorPago)}. Mantén presionado para Cobrar por WhatsApp o Registrar Pago.`,
+                            date: dateStr,
+                            time: rCfg.hour,
+                            waQuery: waQuery
+                        });
+                    });
+                });
+            }
+
+            reminders.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+            window.webkit.messageHandlers.syncParkingNotifications.postMessage({
+                waMode: window.getWaMode(),
+                reminders: reminders.slice(0, 60)
+            });
+        };
+
+        function setDefaultMonthDates() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = now.getMonth() + 1;
+            const d = now.getDate();
+            const ym = `${y}-${String(m).padStart(2, '0')}`;
+            const todayYMD = `${ym}-${String(d).padStart(2, '0')}`;
+            const lastDay = new Date(y, m, 0).getDate();
+            const monthStart = `${ym}-01`;
+            const monthEnd = `${ym}-${String(lastDay).padStart(2, '0')}`;
+
+            const fStart = document.getElementById('f-rango-inicio');
+            const expDate = document.getElementById('exp-fecha');
+            const expStart = document.getElementById('exp-date-start');
+            const expEnd = document.getElementById('exp-date-end');
+            const psDate = document.getElementById('ps-fecha');
+            const psStart = document.getElementById('ps-date-start');
+            const psEnd = document.getElementById('ps-date-end');
+
+            if (fStart) fStart.value = todayYMD;
+            if (expDate) expDate.value = todayYMD;
+            if (expStart) expStart.value = monthStart;
+            if (expEnd) expEnd.value = monthEnd;
+            if (psDate) psDate.value = todayYMD;
+            if (psStart) psStart.value = monthStart;
+            if (psEnd) psEnd.value = monthEnd;
+
+            updateProrationPreview();
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const pwd = document.getElementById('login-password').value;
+            const errBox = document.getElementById('login-error-box');
+            errBox.classList.add('hidden');
+            try {
+                await signInWithEmailAndPassword(auth, email, pwd);
+            } catch (err) {
+                errBox.classList.remove('hidden');
+                document.getElementById('login-error-text').textContent = "Error: " + err.message;
+            }
+        });
+
+        function setupRealtime() {
+            if (!currentUserId || !db) return;
+            if (unsubVehicles) unsubVehicles();
+            if (unsubPayments) unsubPayments();
+            if (unsubExpenses) unsubExpenses();
+            if (unsubProfitShares) unsubProfitShares();
+
+            const vCol = collection(db, 'parkcontrol_users', currentUserId, 'vehicles');
+            const pCol = collection(db, 'parkcontrol_users', currentUserId, 'payments');
+            const eCol = collection(db, 'parkcontrol_users', currentUserId, 'expenses');
+            const psCol = collection(db, 'parkcontrol_users', currentUserId, 'profit_shares');
+
+            unsubVehicles = onSnapshot(vCol, { includeMetadataChanges: true }, (snap) => {
+                const fromCache = snap.metadata && snap.metadata.fromCache;
+                if (snap.empty && (!isDeviceOnline() || fromCache) && allVehicles.length > 0) {
+                    setSyncStatus(isDeviceOnline() ? 'syncing' : 'offline');
+                } else {
+                    allVehicles = [];
+                    snap.forEach(d => allVehicles.push({ id: d.id, ...d.data() }));
+                    dirtyViews.cobros = dirtyViews.directorio = true;
+                    renderActiveViewOnly();
+                    window.syncAllParkingNotifications();
+                    if (!fromCache || allVehicles.length > 0) {
+                        localStorage.setItem(CACHE_KEYS.VEHICLES, JSON.stringify(allVehicles));
+                    }
+                }
+                setSyncStatus(!isDeviceOnline() ? 'offline' : (!fromCache ? 'online' : 'syncing'));
+            });
+
+            unsubPayments = onSnapshot(pCol, { includeMetadataChanges: true }, (snap) => {
+                const fromCache = snap.metadata && snap.metadata.fromCache;
+                if (!(snap.empty && (!isDeviceOnline() || fromCache) && allPayments.length > 0)) {
+                    allPayments = [];
+                    snap.forEach(d => allPayments.push({ id: d.id, ...d.data() }));
+                    dirtyViews.cobros = dirtyViews.directorio = dirtyViews.historial = true;
+                    renderActiveViewOnly();
+                    if (!fromCache || allPayments.length > 0) {
+                        localStorage.setItem(CACHE_KEYS.PAYMENTS, JSON.stringify(allPayments));
+                    }
+                }
+            });
+
+            unsubExpenses = onSnapshot(eCol, { includeMetadataChanges: true }, (snap) => {
+                const fromCache = snap.metadata && snap.metadata.fromCache;
+                if (!(snap.empty && (!isDeviceOnline() || fromCache) && allExpenses.length > 0)) {
+                    allExpenses = [];
+                    snap.forEach(d => allExpenses.push({ id: d.id, ...d.data() }));
+                    dirtyViews.gastos = dirtyViews.historial = true;
+                    renderActiveViewOnly();
+                    if (!fromCache || allExpenses.length > 0) {
+                        localStorage.setItem(CACHE_KEYS.EXPENSES, JSON.stringify(allExpenses));
+                    }
+                }
+            });
+
+            unsubProfitShares = onSnapshot(psCol, { includeMetadataChanges: true }, (snap) => {
+                const fromCache = snap.metadata && snap.metadata.fromCache;
+                if (!(snap.empty && (!isDeviceOnline() || fromCache) && allProfitShares.length > 0)) {
+                    allProfitShares = [];
+                    snap.forEach(d => allProfitShares.push({ id: d.id, ...d.data() }));
+                    dirtyViews.reparto = dirtyViews.historial = true;
+                    renderActiveViewOnly();
+                    if (!fromCache || allProfitShares.length > 0) {
+                        localStorage.setItem(CACHE_KEYS.PROFIT_SHARES, JSON.stringify(allProfitShares));
+                    }
+                }
+            });
+        }
+
+        function initApp() {
+            window.syncSettingsUI();
+            updateKpiVisibilityForView('cobros');
+            setDefaultMonthDates();
+
+            try {
+                const cUid = localStorage.getItem(CACHE_KEYS.UID);
+                const cVeh = localStorage.getItem(CACHE_KEYS.VEHICLES);
+                const cPay = localStorage.getItem(CACHE_KEYS.PAYMENTS);
+                const cExp = localStorage.getItem(CACHE_KEYS.EXPENSES);
+                const cPs = localStorage.getItem(CACHE_KEYS.PROFIT_SHARES);
+                if (cUid && cVeh) {
+                    currentUserId = cUid;
+                    allVehicles = JSON.parse(cVeh) || [];
+                    allPayments = cPay ? (JSON.parse(cPay) || []) : [];
+                    allExpenses = cExp ? (JSON.parse(cExp) || []) : [];
+                    allProfitShares = cPs ? (JSON.parse(cPs) || []) : [];
+                    setSyncStatus(isDeviceOnline() ? 'syncing' : 'offline');
+                    renderActiveViewOnly();
+                }
+            } catch (e) {}
+
+            const cfg = getActiveFirebaseConfig();
+            const badge = document.getElementById('fb-config-status-badge');
+            if (badge) badge.textContent = cfg.projectId;
+
+            app = initializeApp(cfg);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    currentUserId = user.uid;
+                    localStorage.setItem(CACHE_KEYS.UID, user.uid);
+                    if (user.email) document.getElementById('user-email-display').textContent = user.email;
+                    document.getElementById('login-screen').classList.replace('flex', 'hidden');
+                    setupRealtime();
+                    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.webAppReady) {
+                        window.webkit.messageHandlers.webAppReady.postMessage('ready');
+                    }
+                } else {
+                    currentUserId = null;
+                    document.getElementById('login-screen').classList.replace('hidden', 'flex');
+                }
+            });
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
