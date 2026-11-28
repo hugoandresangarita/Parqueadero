@@ -107,7 +107,9 @@
                 padding-top: 0.35rem !important;
                 padding-bottom: 0.35rem !important;
             }
-            #view-gastos, #view-reparto, #view-historial { overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+            #main-scroll-area { overflow-x: hidden !important; max-width: 100vw; }
+            #view-gastos, #view-reparto, #view-historial { overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch; width: 100%; max-width: 100%; }
+            #view-gastos > div, #view-reparto > div, #view-historial > div { max-width: 100%; box-sizing: border-box; overflow-x: hidden !important; }
             #view-gastos > div:last-child, #view-reparto > div:last-child, #view-historial > div:last-child { overflow: visible !important; min-height: auto !important; flex: none !important; }
             #gastos-list, #profit-share-list, #historial-list { overflow: visible !important; max-height: none !important; }
         }
@@ -124,9 +126,51 @@
             padding-top: 0.35rem !important;
             padding-bottom: 0.35rem !important;
         }
-        .mobile-sim #view-gastos, .mobile-sim #view-reparto, .mobile-sim #view-historial { overflow-y: auto !important; }
+        .mobile-sim #main-scroll-area { overflow-x: hidden !important; max-width: 100%; }
+        .mobile-sim #view-gastos, .mobile-sim #view-reparto, .mobile-sim #view-historial { overflow-y: auto !important; overflow-x: hidden !important; width: 100%; max-width: 100%; }
+        .mobile-sim #view-gastos > div, .mobile-sim #view-reparto > div, .mobile-sim #view-historial > div { max-width: 100%; box-sizing: border-box; overflow-x: hidden !important; }
         .mobile-sim #view-gastos > div:last-child, .mobile-sim #view-reparto > div:last-child, .mobile-sim #view-historial > div:last-child { overflow: visible !important; min-height: auto !important; flex: none !important; }
         .mobile-sim #gastos-list, .mobile-sim #profit-share-list, .mobile-sim #historial-list { overflow: visible !important; max-height: none !important; }
+
+    
+        /* Conservar la estructura exacta grid-cols-2 de los modales sin que iOS Safari desborde input[type="date"] */
+        #pay-modal .grid > div,
+        #edit-payment-modal .grid > div,
+        #edit-profit-share-modal .grid > div,
+        #view-gastos .grid > div,
+        #view-reparto .grid > div,
+        #view-historial .grid > div {
+            min-width: 0 !important;
+            max-width: 100% !important;
+        }
+        #pay-modal input[type="date"],
+        #edit-payment-modal input[type="date"],
+        #edit-profit-share-modal input[type="date"],
+        #view-gastos input[type="date"],
+        #view-reparto input[type="date"],
+        #view-historial input[type="date"] {
+            -webkit-appearance: none;
+            appearance: none;
+            display: flex;
+            align-items: center;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            padding-left: 0.5rem !important;
+            padding-right: 0.5rem !important;
+            font-size: 13px !important;
+            height: 2.35rem !important;
+        }
+        #pay-modal input[type="text"],
+        #edit-payment-modal input[type="text"],
+        #edit-profit-share-modal input[type="text"] {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            height: 2.35rem !important;
+        }
 
     </style>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
@@ -312,7 +356,7 @@
                     <span class="text-2xl font-extrabold text-teal-700">P</span>
                 </div>
                 <h1 class="text-2xl font-bold text-gray-900 tracking-tight">ParkControl Pro</h1>
-                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v13.0</p>
+                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v15.0</p>
             </div>
 
             <form id="login-form" class="space-y-3.5">
@@ -350,7 +394,7 @@
                     <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">P</div>
                     <div class="ml-3 hidden lg:block">
                         <span class="font-bold text-lg text-gray-800 tracking-tight block leading-none">ParkControl</span>
-                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v13</span>
+                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v15</span>
                     </div>
                 </div>
                 <nav class="mt-4 flex flex-col gap-1 px-3 shrink-0">
@@ -904,7 +948,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 pt-1">
-                <input type="checkbox" id="pay-send-receipt" checked class="w-4 h-4 text-teal-600 rounded">
+                <input type="checkbox" id="pay-send-receipt" class="w-4 h-4 text-teal-600 rounded">
                 <label for="pay-send-receipt" class="text-xs font-medium text-gray-700">Abrir WhatsApp para enviar comprobante al cliente</label>
             </div>
             <div class="flex gap-2.5 pt-2">
