@@ -356,7 +356,7 @@
                     <span class="text-2xl font-extrabold text-teal-700">P</span>
                 </div>
                 <h1 class="text-2xl font-bold text-gray-900 tracking-tight">ParkControl Pro</h1>
-                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v15.0</p>
+                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v16.0</p>
             </div>
 
             <form id="login-form" class="space-y-3.5">
@@ -394,7 +394,7 @@
                     <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">P</div>
                     <div class="ml-3 hidden lg:block">
                         <span class="font-bold text-lg text-gray-800 tracking-tight block leading-none">ParkControl</span>
-                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v15</span>
+                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v16</span>
                     </div>
                 </div>
                 <nav class="mt-4 flex flex-col gap-1 px-3 shrink-0">
@@ -604,6 +604,7 @@
                                     <th class="py-3 px-3">Cédula</th>
                                     <th class="py-3 px-3">Teléfono / Contacto</th>
                                     <th class="py-3 px-3">Placa</th>
+                                    <th class="py-3 px-3 text-center">Puesto</th>
                                     <th class="py-3 px-3">Inicio / Mensualidad</th>
                                     <th class="py-3 px-3">Último Pago</th>
                                     <th class="py-3 px-3 text-right">Valor Mensual</th>
@@ -651,6 +652,11 @@
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-700 mb-1">Placa *</label>
                                     <input type="text" id="f-placa" required placeholder="Ej: DMO-47D" style="text-transform: uppercase;" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-teal-500">
+                                    <div class="mt-2">
+                                        <label class="block text-xs font-semibold text-gray-700 mb-1">Puesto Asignado</label>
+                                        <input type="text" inputmode="numeric" pattern="[0-9]*" id="f-puesto" oninput="handleSpotInput(this)" placeholder="Ej: 15" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-teal-500">
+                                        <div id="f-puesto-warning" class="hidden mt-1.5 p-2 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -1092,6 +1098,11 @@
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">Placa</label>
                         <input type="text" id="e-placa" style="text-transform: uppercase;" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none">
+                        <div class="mt-2">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Puesto Asignado</label>
+                            <input type="text" inputmode="numeric" pattern="[0-9]*" id="e-puesto" oninput="handleEditSpotInput(this)" placeholder="Ej: 15" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-mono font-bold outline-none">
+                            <div id="e-puesto-warning" class="hidden mt-1.5 p-2 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+                        </div>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 p-2.5 rounded-xl border border-gray-200/70">
@@ -1252,6 +1263,60 @@
         let isSubmittingProfitShare = false;
 
         // 1. Formateo en vivo con puntos de miles en todos los campos monetarios
+
+        window.findVehicleBySpot = function(spotNumber, excludeVehicleId) {
+            const clean = String(spotNumber ?? '').replace(/[^\d]/g, '');
+            if (!clean) return null;
+            const normalized = String(parseInt(clean, 10));
+            return allVehicles.find(v => {
+                if (excludeVehicleId && v.id === excludeVehicleId) return false;
+                const vSpot = String(v.puesto ?? '').replace(/[^\d]/g, '');
+                if (!vSpot) return false;
+                return String(parseInt(vSpot, 10)) === normalized;
+            }) || null;
+        };
+
+        window.handleSpotInput = function(el) {
+            if (!el) return;
+            el.value = el.value.replace(/[^\d]/g, '');
+            const warnEl = document.getElementById('f-puesto-warning');
+            if (!warnEl) return;
+            if (!el.value) {
+                warnEl.classList.add('hidden');
+                warnEl.textContent = '';
+                return;
+            }
+            const existing = window.findVehicleBySpot(el.value, null);
+            if (existing) {
+                warnEl.classList.remove('hidden');
+                warnEl.textContent = `Este número ya está asignado a: ${existing.nombre} (Placa ${existing.placa})`;
+            } else {
+                warnEl.classList.add('hidden');
+                warnEl.textContent = '';
+            }
+        };
+
+        window.handleEditSpotInput = function(el) {
+            if (!el) return;
+            el.value = el.value.replace(/[^\d]/g, '');
+            const warnEl = document.getElementById('e-puesto-warning');
+            const editId = document.getElementById('e-id')?.value || null;
+            if (!warnEl) return;
+            if (!el.value) {
+                warnEl.classList.add('hidden');
+                warnEl.textContent = '';
+                return;
+            }
+            const existing = window.findVehicleBySpot(el.value, editId);
+            if (existing) {
+                warnEl.classList.remove('hidden');
+                warnEl.textContent = `Este número ya está asignado a: ${existing.nombre} (Placa ${existing.placa})`;
+            } else {
+                warnEl.classList.add('hidden');
+                warnEl.textContent = '';
+            }
+        };
+
         window.formatThousandsNumber = function(val) {
             const digits = String(val ?? '').replace(/[^\d]/g, '');
             if (!digits) return '';
@@ -1763,7 +1828,7 @@
                 if (cobrosStatusFilter === 'paid' && v._st.code !== 'paid') return false;
 
                 if (q) {
-                    const hay = `${v.nombre} ${v.cedula} ${v.telefono} ${v.placa}`.toLowerCase();
+                    const hay = `${v.nombre} ${v.cedula} ${v.telefono} ${v.placa} ${v.puesto ? "puesto " + v.puesto + " #" + v.puesto : ""}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
@@ -1785,7 +1850,7 @@
                     <div class="p-3 rounded-xl border ${v._st.code === 'overdue' ? 'border-red-200 bg-red-50/20' : v._st.code === 'due_1_5' ? 'border-amber-200 bg-amber-50/20' : 'border-gray-200 bg-white'} shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-2.5">
                         <div class="min-w-0 flex-1 space-y-1">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-2 py-0.5 rounded bg-gray-900 text-white font-mono font-bold text-xs tracking-wider">${v.placa}</span>
+                                <span class="px-2 py-0.5 rounded bg-gray-900 text-white font-mono font-bold text-xs tracking-wider">${v.placa}</span>${v.puesto ? `<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 font-mono font-bold text-[11px]">Puesto #${v.puesto}</span>` : ''}
                                 <h3 class="font-bold text-gray-900 text-sm truncate">${v.nombre}</h3>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${v._st.badgeClass}">${v._st.label}</span>
                             </div>
@@ -1825,7 +1890,7 @@
                 if (stFilter === 'pending_all' && !st.isDue) return false;
                 if (stFilter === 'paid' && st.code !== 'paid') return false;
                 if (q) {
-                    const hay = `${v.nombre} ${v.cedula} ${v.telefono} ${v.placa}`.toLowerCase();
+                    const hay = `${v.nombre} ${v.cedula} ${v.telefono} ${v.placa} ${v.puesto ? "puesto " + v.puesto + " #" + v.puesto : ""}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
@@ -1847,6 +1912,7 @@
                             <td class="py-2.5 px-3 font-mono text-gray-600">${v.cedula || '-'}</td>
                             <td class="py-2.5 px-3 font-mono text-teal-700">${v.telefono || '-'}</td>
                             <td class="py-2.5 px-3"><span class="px-2 py-0.5 bg-gray-900 text-white rounded font-mono font-bold">${v.placa}</span></td>
+                            <td class="py-2.5 px-3 text-center font-mono font-bold text-teal-800">${v.puesto ? 'Puesto #' + v.puesto : '-'}</td>
                             <td class="py-2.5 px-3">
                                 <div class="font-semibold text-gray-800">Inicio: ${inicioCreacion} · <span class="text-teal-700">Mensualidad</span></div>
                                 ${pendingDetail}
@@ -1874,7 +1940,7 @@
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="px-1.5 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded font-mono font-bold text-[11px]">#${rowNum}</span>
-                                    <span class="px-2 py-0.5 bg-gray-900 text-white rounded font-mono font-bold text-xs">${v.placa}</span>
+                                    <span class="px-2 py-0.5 bg-gray-900 text-white rounded font-mono font-bold text-xs">${v.placa}</span>${v.puesto ? `<span class="px-1.5 py-0.5 bg-indigo-50 text-indigo-800 border border-indigo-200 rounded font-mono font-bold text-[10px]">Puesto ${v.puesto}</span>` : ''}
                                     <span class="font-bold text-gray-900 text-xs truncate">${v.nombre}</span>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${st.badgeClass}">${st.label}</span>
@@ -2732,6 +2798,11 @@
             document.getElementById('e-cedula').value = v.cedula || '';
             document.getElementById('e-telefono').value = v.telefono || '';
             document.getElementById('e-placa').value = v.placa || '';
+            const epEl = document.getElementById('e-puesto');
+            if (epEl) {
+                epEl.value = v.puesto || '';
+                window.handleEditSpotInput(epEl);
+            }
             document.getElementById('e-rango-inicio').value = v.rangoInicio || st.activeRangeStart || '';
             document.getElementById('e-estado').value = st.code === 'paid' ? 'paid' : 'pending';
             document.getElementById('e-fecha-pago').value = v.fechaPago || '';
@@ -2746,6 +2817,16 @@
         window.saveEditedVehicle = async () => {
             if (!currentUserId || !db) return;
             const id = document.getElementById('e-id').value;
+            const ePuestoRaw = (document.getElementById('e-puesto')?.value || '').replace(/[^\d]/g, '');
+            const ePuesto = ePuestoRaw ? String(parseInt(ePuestoRaw, 10)) : '';
+            if (ePuesto) {
+                const existingSpot = window.findVehicleBySpot(ePuesto, id);
+                if (existingSpot) {
+                    showToast(`Este número ya está asignado a ${existingSpot.nombre}`, "error");
+                    document.getElementById('e-puesto')?.focus();
+                    return;
+                }
+            }
             const st = document.getElementById('e-estado').value;
             const rStart = document.getElementById('e-rango-inicio').value;
             const monthlyVal = parseFormattedMoney(document.getElementById('e-valor').value);
@@ -2760,6 +2841,7 @@
                     cedula: document.getElementById('e-cedula').value.trim(),
                     telefono: document.getElementById('e-telefono').value.trim(),
                     placa: document.getElementById('e-placa').value.trim().toUpperCase(),
+                    puesto: ePuesto,
                     rangoInicio: rStart,
                     rangoFin: proration.endYMD,
                     firstMonthAmount: proration.amount,
@@ -2793,6 +2875,8 @@
 
             const nombre = document.getElementById('f-nombre').value.trim();
             const placa = document.getElementById('f-placa').value.trim().toUpperCase();
+            const puestoRaw = (document.getElementById('f-puesto')?.value || '').replace(/[^\d]/g, '');
+            const puesto = puestoRaw ? String(parseInt(puestoRaw, 10)) : '';
             const rStart = document.getElementById('f-rango-inicio').value;
             const monthlyVal = parseFormattedMoney(document.getElementById('f-valor').value);
             const st = document.getElementById('f-estado-pago').value;
@@ -2801,6 +2885,20 @@
             if (!nombre || !placa || !rStart || monthlyVal <= 0) {
                 showToast("Completa los campos obligatorios y el valor de la mensualidad", "error");
                 return;
+            }
+
+            if (puesto) {
+                const existingSpot = window.findVehicleBySpot(puesto, null);
+                if (existingSpot) {
+                    const warnEl = document.getElementById('f-puesto-warning');
+                    if (warnEl) {
+                        warnEl.classList.remove('hidden');
+                        warnEl.textContent = `Este número ya está asignado a: ${existingSpot.nombre} (Placa ${existingSpot.placa})`;
+                    }
+                    showToast(`Este número ya está asignado a ${existingSpot.nombre}`, "error");
+                    document.getElementById('f-puesto')?.focus();
+                    return;
+                }
             }
 
             const proration = calculateFirstMonthProration(rStart, monthlyVal);
@@ -2843,6 +2941,7 @@
                     cedula: document.getElementById('f-cedula').value.trim(),
                     telefono: document.getElementById('f-telefono').value.trim(),
                     placa,
+                    puesto,
                     rangoInicio: rStart,
                     rangoFin: proration.endYMD,
                     firstMonthAmount: proration.amount,
@@ -2875,6 +2974,8 @@
                     ? `Moto registrada con abono de ${formatCOP(initialPaidAmt)}. Saldo pendiente: ${formatCOP(remFirst)}`
                     : "Moto registrada correctamente");
                 e.target.reset();
+                const pw = document.getElementById('f-puesto-warning');
+                if (pw) { pw.classList.add('hidden'); pw.textContent = ''; }
                 document.getElementById('f-valor').value = '50.000';
                 setDefaultMonthDates();
                 toggleInitialPaymentFields();
@@ -2905,7 +3006,7 @@
         };
 
         window.exportParkingCSV = () => {
-            const headers = ["No.", "Nombre", "Cedula", "Telefono", "Placa", "Fecha Inicio", "Modalidad", "Rango Cobro Actual", "Ultimo Pago", "Valor mensual", "Periodos pendientes", "Saldo pendiente", "Estado"];
+            const headers = ["No.", "Nombre", "Cedula", "Telefono", "Placa", "Puesto Asignado", "Fecha Inicio", "Modalidad", "Rango Cobro Actual", "Ultimo Pago", "Valor mensual", "Periodos pendientes", "Saldo pendiente", "Estado"];
             const sortedAll = [...allVehicles].sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
             const rows = sortedAll.map((v, idx) => {
                 const st = evaluateVehicleCycleStatus(v);
@@ -2915,6 +3016,7 @@
                     `"${(v.cedula || '').replace(/"/g, '""')}"`,
                     `"${(v.telefono || '').replace(/"/g, '""')}"`,
                     `"${(v.placa || '').replace(/"/g, '""')}"`,
+                    `"${(v.puesto || '').replace(/"/g, '""')}"`,
                     `"${formatShortDate(v.rangoInicio)}"`,
                     `"Mensualidad"`,
                     `"${formatShortDate(st.activeRangeStart)} AL ${formatShortDate(st.activeRangeEnd)}"`,
