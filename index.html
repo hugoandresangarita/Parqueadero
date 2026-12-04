@@ -356,7 +356,7 @@
                     <span class="text-2xl font-extrabold text-teal-700">P</span>
                 </div>
                 <h1 class="text-2xl font-bold text-gray-900 tracking-tight">ParkControl Pro</h1>
-                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v16.0</p>
+                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v17.0</p>
             </div>
 
             <form id="login-form" class="space-y-3.5">
@@ -394,7 +394,7 @@
                     <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">P</div>
                     <div class="ml-3 hidden lg:block">
                         <span class="font-bold text-lg text-gray-800 tracking-tight block leading-none">ParkControl</span>
-                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v16</span>
+                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v17</span>
                     </div>
                 </div>
                 <nav class="mt-4 flex flex-col gap-1 px-3 shrink-0">
@@ -959,7 +959,7 @@
             </div>
             <div class="flex gap-2.5 pt-2">
                 <button onclick="closePayModal()" class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-xl">Cancelar</button>
-                <button onclick="confirmRegisterPayment()" class="flex-1 py-2.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl shadow-sm">Confirmar Pago</button>
+                <button id="btn-confirm-payment" onclick="confirmRegisterPayment()" class="flex-1 py-2.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl shadow-sm">Confirmar Pago</button>
             </div>
         </div>
     </div>
@@ -1191,7 +1191,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, collection, onSnapshot, addDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, collection, onSnapshot, addDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const DEFAULT_FIREBASE_CONFIG = {
             apiKey: "AIzaSyDBsYV6loZpmKYXwFD1AMsPABZU9ujCY4k",
@@ -2651,7 +2651,44 @@
 
         // --- REGISTRAR PAGO / ABONO PARCIAL ---
         let _activeModalDebt = 0;
+        let paymentSaving = false;
+        function samePayment(p, data) {
+            return (p.vehicleId === data.vehicleId || (!p.vehicleId && p.placa === data.placa)) &&
+                resolvePaymentYMD(p) === data.payDateYMD && Number(p.valorPago) === data.valorPago &&
+                (p.rangoInicio || '') === data.rangoInicio && (p.rangoFin || '') === data.rangoFin;
+        }
+        function setPaymentSaving(value) {
+            paymentSaving = value;
+            const modal = document.getElementById('pay-modal');
+            modal.querySelectorAll('button, input').forEach(el => el.disabled = value);
+            const btn = document.getElementById('btn-confirm-payment');
+            btn.textContent = value ? 'Guardando pago…' : 'Confirmar Pago';
+            btn.style.opacity = value ? '0.6' : '';
+        }
+        async function persistPayment(data, vehicleUpdate) {
+            const uid = currentUserId;
+            if (allPayments.some(p => samePayment(p, data))) return false;
+            const col = collection(db, 'parkcontrol_users', uid, 'payments');
+            const key = 'pay_' + encodeURIComponent(JSON.stringify([data.vehicleId, data.payDateYMD, data.rangoInicio, data.rangoFin, data.valorPago]));
+            const vRef = doc(db, 'parkcontrol_users', uid, 'vehicles', data.vehicleId);
+            return runTransaction(db, async tx => {
+                // Edited receipts may occupy an old key; find the next available slot.
+                for (let i = 0; i < 100; i++) {
+                    const ref = doc(col, key + (i ? '_' + i : ''));
+                    const existing = await tx.get(ref);
+                    if (existing.exists()) {
+                        if (samePayment(existing.data(), data)) return false;
+                        continue;
+                    }
+                    tx.set(ref, { ...data, createdAtMs: Date.now(), createdAt: serverTimestamp() });
+                    tx.update(vRef, { ...vehicleUpdate, updatedAt: serverTimestamp() });
+                    return true;
+                }
+                throw new Error('No se pudo reservar el identificador del pago');
+            });
+        }
         window.openPayModal = (id) => {
+            if (paymentSaving) return;
             const v = allVehicles.find(x => x.id === id);
             if (!v) return;
             const st = evaluateVehicleCycleStatus(v);
@@ -2687,11 +2724,12 @@
         };
 
         window.closePayModal = () => {
+            if (paymentSaving) return;
             document.getElementById('pay-modal').classList.replace('flex', 'hidden');
         };
 
         window.confirmRegisterPayment = async () => {
-            if (!currentUserId || !db) return;
+            if (paymentSaving || !currentUserId || !db) return;
             const id = document.getElementById('pay-client-id').value;
             const v = allVehicles.find(x => x.id === id);
             if (!v) return;
@@ -2714,34 +2752,26 @@
             const remainingAfter = Math.max(0, _activeModalDebt - amount);
             const paidMonthKey = (rEnd || payDateYMD).substring(0, 7);
 
+            setPaymentSaving(true);
             try {
-                const pCol = collection(db, 'parkcontrol_users', currentUserId, 'payments');
-                await addDoc(pCol, {
-                    vehicleId: id,
-                    nombre: v.nombre,
-                    cedula: v.cedula || '',
-                    placa: v.placa,
-                    payDateYMD: payDateYMD,
-                    fechaPago: shortPayDate,
-                    rangoInicio: rStart,
-                    rangoFin: rEnd,
-                    valorPago: amount,
-                    createdAtMs: Date.now(),
-                    createdAt: serverTimestamp()
-                });
-
-                const vRef = doc(db, 'parkcontrol_users', currentUserId, 'vehicles', id);
-                await updateDoc(vRef, {
+                const saved = await persistPayment({
+                    vehicleId: id, nombre: v.nombre, cedula: v.cedula || '', placa: v.placa,
+                    payDateYMD, fechaPago: shortPayDate, rangoInicio: rStart, rangoFin: rEnd, valorPago: amount
+                }, {
                     paymentStatus: remainingAfter <= 0 ? 'paid' : 'pending',
                     paidMonthKey: remainingAfter <= 0 ? paidMonthKey : (v.paidMonthKey || ''),
                     fechaPago: remainingAfter <= 0 ? shortPayDate : `Abono ${formatCOP(amount)} (${shortPayDate})`,
-                    rangoFin: rEnd,
-                    updatedAt: serverTimestamp()
+                    rangoFin: rEnd
                 });
+                if (!saved) {
+                    showToast("Este pago ya está registrado. No se duplicó.", "error");
+                    document.getElementById('pay-modal').classList.replace('flex', 'hidden');
+                    return;
+                }
 
                 window.triggerNativeHaptic('success');
                 showToast(remainingAfter > 0 ? `Abono registrado. Saldo pendiente: ${formatCOP(remainingAfter)}` : `Pago completo registrado para ${v.placa}`);
-                closePayModal();
+                document.getElementById('pay-modal').classList.replace('flex', 'hidden');
 
                 if (sendReceipt && v.telefono) {
                     const firstName = (v.nombre || '').trim().split(/\s+/)[0] || 'Cliente';
@@ -2751,41 +2781,38 @@
                 }
             } catch (err) {
                 console.error(err);
-                showToast("Error al registrar el pago", "error");
+                showToast("No se pudo confirmar el pago. Verifica la conexión y vuelve a intentar.", "error");
+            } finally {
+                setPaymentSaving(false);
             }
         };
 
         window.markPaidFromNative = async function(id) {
             const v = allVehicles.find(x => x.id === id);
-            if (!v || !currentUserId || !db) return;
+            if (paymentSaving || !v || !currentUserId || !db) return;
+            const st = evaluateVehicleCycleStatus(v);
+            if (!st.isDue || st.totalDebt <= 0) {
+                showToast("El cliente ya está al día.");
+                return;
+            }
             const now = new Date();
             const todayYMD = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-            const curMonthKey = todayYMD.substring(0, 7);
-            const st = evaluateVehicleCycleStatus(v);
-            const amountToPay = st.isDue && st.totalDebt > 0 ? st.totalDebt : (v.valorPago || 50000);
             const shortPayDate = formatShortDate(todayYMD);
-
-            await addDoc(collection(db, 'parkcontrol_users', currentUserId, 'payments'), {
-                vehicleId: id,
-                nombre: v.nombre,
-                cedula: v.cedula || '',
-                placa: v.placa,
-                payDateYMD: todayYMD,
-                fechaPago: shortPayDate,
-                rangoInicio: st.activeRangeStart,
-                rangoFin: st.activeRangeEnd,
-                valorPago: amountToPay,
-                createdAtMs: Date.now(),
-                createdAt: serverTimestamp()
-            });
-
-            await updateDoc(doc(db, 'parkcontrol_users', currentUserId, 'vehicles', id), {
-                paymentStatus: 'paid',
-                paidMonthKey: curMonthKey,
-                fechaPago: shortPayDate,
-                rangoFin: st.activeRangeEnd
-            });
-            showToast(`Pago registrado desde notificación: ${v.placa}`);
+            setPaymentSaving(true);
+            try {
+                const saved = await persistPayment({
+                    vehicleId: id, nombre: v.nombre, cedula: v.cedula || '', placa: v.placa,
+                    payDateYMD: todayYMD, fechaPago: shortPayDate, rangoInicio: st.activeRangeStart,
+                    rangoFin: st.activeRangeEnd, valorPago: st.totalDebt
+                }, {
+                    paymentStatus: 'paid', paidMonthKey: (st.activeRangeEnd || todayYMD).substring(0, 7),
+                    fechaPago: shortPayDate, rangoFin: st.activeRangeEnd
+                });
+                showToast(saved ? `Pago registrado desde notificación: ${v.placa}` : 'Este pago ya está registrado. No se duplicó.');
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo confirmar el pago. Verifica la conexión.', 'error');
+            } finally { setPaymentSaving(false); }
         };
 
         // --- EDITAR Y ELIMINAR MOTO ---
