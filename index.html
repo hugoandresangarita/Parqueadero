@@ -356,7 +356,7 @@
                     <span class="text-2xl font-extrabold text-teal-700">P</span>
                 </div>
                 <h1 class="text-2xl font-bold text-gray-900 tracking-tight">ParkControl Pro</h1>
-                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v17.0</p>
+                <p class="text-xs md:text-sm text-gray-500 mt-1">Administración de Parqueadero · v18.0</p>
             </div>
 
             <form id="login-form" class="space-y-3.5">
@@ -394,7 +394,7 @@
                     <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">P</div>
                     <div class="ml-3 hidden lg:block">
                         <span class="font-bold text-lg text-gray-800 tracking-tight block leading-none">ParkControl</span>
-                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v17</span>
+                        <span class="text-[10px] text-teal-600 font-semibold uppercase tracking-wider">Mensualidades 1–5 · v18</span>
                     </div>
                 </div>
                 <nav class="mt-4 flex flex-col gap-1 px-3 shrink-0">
@@ -537,10 +537,12 @@
                     <div id="kpi-card-due" onclick="switchView('cobros', 'due_1_5')" class="bg-white p-2 md:p-3 rounded-xl border border-amber-200 bg-amber-50/30 shadow-sm cursor-pointer hover:border-amber-400 transition-all">
                         <p class="text-[9.5px] font-semibold text-amber-700 uppercase leading-tight">Por Cobrar (1–5)</p>
                         <p class="text-sm md:text-lg font-extrabold text-amber-600 mt-0.5 leading-none" id="kpi-due">0</p>
+                        <p class="text-xs md:text-sm font-bold text-amber-700 mt-1 break-words" id="kpi-due-amount">$ 0</p>
                     </div>
                     <div id="kpi-card-overdue" onclick="switchView('cobros', 'overdue')" class="bg-white p-2 md:p-3 rounded-xl border border-red-200 bg-red-50/30 shadow-sm cursor-pointer hover:border-red-400 transition-all">
                         <p class="text-[9.5px] font-semibold text-red-700 uppercase leading-tight">En Mora (&gt;5)</p>
                         <p class="text-sm md:text-lg font-extrabold text-red-600 mt-0.5 leading-none" id="kpi-overdue">0</p>
+                        <p class="text-xs md:text-sm font-bold text-red-700 mt-1 break-words" id="kpi-overdue-amount">$ 0</p>
                     </div>
                     <div id="kpi-card-paid" onclick="switchView('cobros', 'paid')" class="bg-white p-2 md:p-3 rounded-xl border border-green-200 bg-green-50/30 shadow-sm cursor-pointer hover:border-green-400 transition-all">
                         <p class="text-[9.5px] font-semibold text-green-700 uppercase leading-tight">Al Día (Mes)</p>
@@ -1728,11 +1730,12 @@
             const now = new Date();
             const curMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             let total = allVehicles.length, due = 0, overdue = 0, paid = 0;
+            let dueAmount = 0, overdueAmount = 0;
 
             allVehicles.forEach(v => {
                 const st = evaluateVehicleCycleStatus(v);
-                if (st.code === 'due_1_5') due++;
-                else if (st.code === 'overdue') overdue++;
+                if (st.code === 'due_1_5') { due++; dueAmount += st.totalDebt; }
+                else if (st.code === 'overdue') { overdue++; overdueAmount += st.totalDebt; }
                 else if (st.code === 'paid') paid++;
             });
 
@@ -1752,6 +1755,8 @@
             document.getElementById('kpi-total').textContent = total;
             document.getElementById('kpi-due').textContent = due;
             document.getElementById('kpi-overdue').textContent = overdue;
+            document.getElementById('kpi-due-amount').textContent = formatCOP(dueAmount);
+            document.getElementById('kpi-overdue-amount').textContent = formatCOP(overdueAmount);
             document.getElementById('kpi-paid').textContent = paid;
             document.getElementById('kpi-expenses').textContent = formatCOP(monthExpenses);
             document.getElementById('kpi-net-profit').textContent = formatCOP(netProfit);
@@ -2377,14 +2382,17 @@
             if (filteredPayments.length === 0) {
                 container.innerHTML = '<div class="text-center text-xs text-gray-400 py-10">No se encontraron pagos en el rango de fechas seleccionado.</div>';
             } else {
-                container.innerHTML = filteredPayments.map(p => `
+                container.innerHTML = filteredPayments.map((p, index) => `
                     <div class="p-3 rounded-xl border border-gray-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div class="min-w-0">
+                        <div class="flex items-start gap-2 min-w-0">
+                            <span class="shrink-0 min-w-[24px] text-center text-xs font-bold text-gray-600 bg-gray-100 rounded-md px-1.5 py-1" aria-label="Registro ${index + 1}">${index + 1}</span>
+                            <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="px-2 py-0.5 bg-gray-900 text-white font-mono font-bold text-xs rounded">${p.placa}</span>
                                 <span class="font-bold text-gray-900 text-xs md:text-sm truncate">${p.nombre}</span>
                             </div>
                             <p class="text-[11px] text-gray-500 mt-1">Pagado el <strong>${p.fechaPago}</strong> · Cubre: ${formatShortDate(p.rangoInicio)} al ${formatShortDate(p.rangoFin)}</p>
+                            </div>
                         </div>
                         <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
                             <div class="text-left sm:text-right">
